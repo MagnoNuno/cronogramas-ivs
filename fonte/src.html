@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cronogramas IVS</title>
+<meta name="claude:search" content="Gerador de cronogramas anuais de disciplinas no modelo IMP.IVS.098. O professor indica a turma, a disciplina, o horário semanal e os módulos, vê o calendário do ano letivo colorido com aulas, feriados e interrupções, e descarrega o documento Word. Planificação escolar, calendário letivo, mapa de aulas.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0f1a,#e8ecf8);--mut:light-dark(#4a5470,#a3acc6);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#c9d2ee,#2a3352);--co:#1240e0;--co2:light-dark(#1240e0,#7d9bff);--err:light-dark(#b3141c,#ff8a8f);
+--nat:#FFFF00;--car:#8EAADB;--pas:#A6A6A6;--aula:#00B050}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0}
+header{background:var(--co);color:#fff}
+header div{max-width:1240px;margin:auto;padding:18px 20px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(28px,4vw,40px);line-height:1.05}
+header p{margin:0;opacity:.9;font-size:15px}
+main{max-width:1240px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
+@media(min-width:901px){.res{position:sticky;top:12px}}
+section{background:var(--zone);border-radius:6px;padding:16px;margin-bottom:16px}
+section h2{font-size:18px;margin-bottom:10px}
+label{display:block;font-size:14px;color:var(--mut);font-weight:500}
+input,select,textarea{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:9px 10px;width:100%;min-height:44px;margin-top:3px}
+textarea{min-height:70px;resize:vertical}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:3px solid var(--co2);outline-offset:1px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.days input{text-align:center}
+button{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--co2);background:transparent;color:var(--co2);cursor:pointer}
+button.main{background:var(--co);color:#fff;border-color:var(--co);font-size:17px;width:100%}
+button:disabled{opacity:.45;cursor:not-allowed}
+.mods{display:grid;gap:8px;margin-bottom:10px}
+.mod{display:grid;grid-template-columns:minmax(0,1fr) 84px 44px;gap:8px;align-items:center}
+.mod input{margin:0}
+.mod button{padding:0;border-color:var(--line);color:var(--mut)}
+.hint{font-size:14px;color:var(--mut);margin:6px 0 0}
+details summary{cursor:pointer;font-weight:600;min-height:32px}
+.res h2{font-size:22px;margin-bottom:6px}
+.kpi{display:flex;flex-wrap:wrap;gap:8px 28px;margin:8px 0 14px}
+.kpi b{display:block;font:600 34px/1.05 "Space Grotesk",sans-serif;color:var(--co2)}
+.kpi span{font-size:14px;color:var(--mut)}
+.msg{padding:10px 12px;border-left:4px solid var(--err);background:var(--bg);color:var(--err);margin:0 0 12px;font-weight:500}
+.msg:empty{display:none}
+table{border-collapse:collapse;width:100%}
+.cal{font-size:12px;table-layout:fixed;background:#fff;color:#000}
+.cal th,.cal td{border:1px solid #9aa3b8;text-align:center;padding:2px 0;height:22px}
+.cal th{font-weight:600;background:#e6e6e6}
+.cal th:first-child{width:3.4em;text-align:left;padding-left:4px}
+.cal td.f{color:#f00;font-weight:700}
+.wk th{font-size:10px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin:8px 0 14px}
+.legend i{display:inline-block;width:14px;height:14px;border:1px solid #000;vertical-align:-2px;margin-right:5px}
+.list{font-size:15px;margin:0;padding:0;list-style:none}
+.list li{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px solid var(--line)}
+.list li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+footer{max-width:1240px;margin:auto;padding:0 20px 28px;font-size:14px;color:var(--mut)}
+#ok{font-size:14px;color:var(--mut);margin:8px 0 0;min-height:1.4em}
+</style>
+</head>
+<body>
+<header><div><h1>Cronogramas IVS</h1><p>Modelo IMP.IVS.098 · o Word é gerado no seu computador, nenhum dado sai daqui</p></div></header>
+<main>
+<form id="f" autocomplete="off">
+ <section>
+  <h2>1. Turma e disciplina</h2>
+  <div class="g">
+   <label>Ano letivo<select id="al"></select></label>
+   <label>Ano<select id="ano"><option>10</option><option>11</option><option>12</option></select></label>
+   <label>Turma<input id="turma" maxlength="3" value="A"></label>
+  </div>
+  <label style="margin-top:10px">Curso<select id="cursoSel"></select></label>
+  <label id="outroL" style="margin-top:10px" hidden>Nome do curso<input id="cursoOutro" placeholder="Técnico de …"></label>
+  <label style="margin-top:10px">Disciplina<input id="disc" placeholder="Ex.: Educação Física"></label>
+  <label style="margin-top:10px">Formador(a)<input id="form" placeholder="Nome como aparece no cronograma"></label>
+  <p class="hint">O nome fica guardado neste computador para a próxima vez.</p>
+ </section>
+ <section>
+  <h2>2. Horário semanal</h2>
+  <p class="hint" style="margin:0 0 8px">Horas de aula desta disciplina em cada dia (deixe 0 nos dias sem aula).</p>
+  <div class="days">
+   <label>Seg<input id="h0" type="number" min="0" max="10" inputmode="numeric" value="0"></label>
+   <label>Ter<input id="h1" type="number" min="0" max="10" inputmode="numeric" value="0"></label>
+   <label>Qua<input id="h2" type="number" min="0" max="10" inputmode="numeric" value="0"></label>
+   <label>Qui<input id="h3" type="number" min="0" max="10" inputmode="numeric" value="0"></label>
+   <label>Sex<input id="h4" type="number" min="0" max="10" inputmode="numeric" value="0"></label>
+  </div>
+ </section>
+ <section>
+  <h2>3. Horas da disciplina</h2>
+  <label>Total de horas a dar este ano<input id="tot" type="number" min="1" inputmode="numeric" placeholder="Ex.: 60"></label>
+  <p class="hint">O cronograma dá exatamente estas horas: acaba quando ficam cumpridas, ou prolonga-se até julho se faltarem aulas. Em branco, conta todas as aulas até ao fim do ano letivo.</p>
+  <details id="dm" style="margin-top:10px"><summary>Dividir por módulos (opcional)</summary>
+   <p class="hint" style="margin:4px 0 8px">Por ordem de lecionação. O total passa a ser a soma dos módulos, e as observações indicam o início e o fim de cada um.</p>
+   <div class="mods" id="mods"></div>
+   <button type="button" id="add">+ Adicionar módulo</button>
+  </details>
+ </section>
+ <section>
+  <h2>4. Observações (opcional)</h2>
+  <textarea id="obs" placeholder="Texto extra que aparece nas observações do cronograma"></textarea>
+  <details style="margin-top:10px"><summary>Datas especiais</summary>
+   <div class="g" style="margin-top:6px">
+    <label>Início das aulas<input id="ini" type="date"></label>
+    <label>Feriado municipal<input id="mun" type="date"></label>
+   </div>
+   <p class="hint">Mude o início só se a turma começar depois do arranque do ano letivo.</p>
+  </details>
+ </section>
+</form>
+<div class="res">
+ <section>
+  <h2 id="tit">Pré-visualização</h2>
+  <p class="msg" id="err"></p>
+  <div class="kpi" id="kpi"></div>
+  <div class="scroll"><table class="cal" id="cal"></table></div>
+  <div class="legend"><span><i style="background:var(--aula)"></i>Aulas previstas</span><span><i style="background:var(--nat)"></i>Natal</span><span><i style="background:var(--car)"></i>Carnaval</span><span><i style="background:var(--pas)"></i>Páscoa</span><span><b style="color:#f00">F</b> Feriado</span></div>
+  <h3 style="font-size:16px;margin:4px 0 4px">Horas por período</h3>
+  <ul class="list" id="per"></ul>
+  <h3 style="font-size:16px;margin:14px 0 4px" id="mh">Módulos</h3>
+  <ul class="list" id="ml"></ul>
+ </section>
+ <button class="main" id="gen" type="button">Descarregar cronograma (.docx)</button>
+ <p id="ok"></p>
+</div>
+</main>
+<footer id="foot"></footer>
+<script>
+/* ===== Calendário escolar: atualizar uma vez por ano (julho), quando sai o despacho ===== */
+const CALENDARIOS={
+ "2026/2027":{fonte:"Despacho n.º 8368/2024",inicio:"2026-09-11",
+  fim:{10:"2027-06-11",11:"2027-06-04",12:"2027-06-04"},
+  natal:["2026-12-16","2027-01-01"],carnaval:["2027-02-08","2027-02-10"],pascoa:["2027-03-22","2027-04-02"],
+  periodos:[["2026-09-11","2026-12-15"],["2027-01-04","2027-03-19"],["2027-04-05",null]]}
+};
+const CURSOS=[ /* nomes do Catálogo Nacional de Qualificações, como aparecem no cabeçalho */
+ "Técnico Auxiliar de Farmácia","Técnico de Apoio à Intervenção Social","Técnico de Apoio Psicossocial",
+ "Técnico de Desenvolvimento de Software","Técnico de Desporto","Técnico de Mecatrónica","Técnico de Sistemas de Computação e Redes"];
+const MUNICIPAL="06-24"; /* feriado municipal da Sertã */
+const LIMITE="07-31";    /* último dia possível (o modelo vai até julho) */
+</script>
+<script>
+const TEMPLATE=/*__TEMPLATE__*/null;
+</script>
+<script>
+{
+/* ---------- datas (sempre em UTC, sem horas) ---------- */
+const D=s=>{const[a,b,c]=s.split('-').map(Number);return Date.UTC(a,b-1,c)};
+const DAY=864e5;
+const iso=t=>new Date(t).toISOString().slice(0,10);
+const wd=t=>(new Date(t).getUTCDay()+6)%7; // 0=seg
+const p2=n=>String(n).padStart(2,'0');
+const dm=t=>{const x=new Date(t);return p2(x.getUTCDate())+'/'+p2(x.getUTCMonth()+1)};
+const dmy=t=>dm(t)+'/'+new Date(t).getUTCFullYear();
+const range=(a,b)=>{const r=[];for(let t=a;t<=b;t+=DAY)r.push(t);return r};
+const DIAS=['segunda','terça','quarta','quinta','sexta'];
+function pascoa(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return Date.UTC(y,mo-1,da)}
+function feriados(y0,mun){
+ const y1=y0+1,s=new Set();
+ for(const md of['10-05','11-01','12-01','12-08','12-25'])s.add(D(y0+'-'+md));
+ for(const md of['01-01','04-25','05-01','06-10','08-15'])s.add(D(y1+'-'+md));
+ const e=pascoa(y1);s.add(e-2*DAY);s.add(e);s.add(e+60*DAY);
+ if(mun)s.add(D(mun));
+ return s;
+}
+const juntar=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' e '+a[a.length-1];
+
+/* ---------- cálculo (mesma lógica de cronograma_ivs.py) ---------- */
+function calcular(c){
+ const cal=CALENDARIOS[c.anoLetivo];if(!cal)throw new Error('Ainda não há calendário escolar para '+c.anoLetivo+'.');
+ const y0=+c.anoLetivo.slice(0,4);
+ const FIMCAL=D(cal.fim[c.ano]);let START=D(c.inicio||cal.inicio),END=FIMCAL;
+ const natal=new Set(range(D(cal.natal[0]),D(cal.natal[1]))),carn=new Set(range(D(cal.carnaval[0]),D(cal.carnaval[1]))),pasc=new Set(range(D(cal.pascoa[0]),D(cal.pascoa[1])));
+ const pausa=t=>natal.has(t)||carn.has(t)||pasc.has(t);
+ const fer=feriados(y0,c.municipal||((y0+1)+'-'+MUNICIPAL));
+ const HRS={};c.horas.forEach((h,i)=>{if(h>0)HRS[i]=h});
+ const semHoras=!Object.keys(HRS).length;
+ const isClass=t=>t>=START&&t<=END&&(wd(t) in HRS)&&!fer.has(t)&&!pausa(t);
+ let periodos=cal.periodos.map(([a,b],i)=>[(i+1)+'.º período',Math.max(D(a),START),b?D(b):FIMCAL]).filter(p=>p[1]<=p[2]);
+ const porMod=c.modulos.length>0;
+ const mods=semHoras?[]:porMod?c.modulos:(c.totalHoras>0?[[c.disciplina||'Disciplina',c.totalHoras]]:[]);let excesso=0,pedido=0;
+ if(mods.length){
+  pedido=mods.reduce((s,m)=>s+m[1],0);END=D((y0+1)+'-'+LIMITE);let acc=0,last=null;
+  for(const t of range(START,END))if(isClass(t)){acc+=HRS[wd(t)];if(acc>=pedido){last=t;break}}
+  if(last===null)throw new Error(`Com este horário só há ${acc} h de aulas até ${dmy(END)}, mas ${porMod?'os módulos somam':'a disciplina tem'} ${pedido} h. Faltam ${pedido-acc} h: reveja o horário ou as horas dos módulos.`);
+  END=last;excesso=acc-pedido;
+  periodos=periodos.filter(p=>p[1]<=END);periodos[periodos.length-1]=[periodos[periodos.length-1][0],periodos[periodos.length-1][1],END];
+ }
+ const stats=periodos.map(([n,a,b])=>[n,a,b,range(a,b).filter(isClass).reduce((s,t)=>s+HRS[wd(t)],0)]);
+ if(excesso)stats[stats.length-1][3]-=excesso;
+ const total=stats.reduce((s,x)=>s+x[3],0);
+ // módulos: distribuição sequencial
+ const modRes=[];
+ if(mods.length){
+  const aulas=range(START,END).filter(isClass).map(t=>[t,HRS[wd(t)]]);let i=0,rest=aulas.length?aulas[0][1]:0;
+  for(const[nome,h]of mods){let need=h,ini=null,fim=null;
+   while(need>0&&i<aulas.length){if(ini===null)ini=aulas[i][0];const take=Math.min(need,rest);need-=take;rest-=take;fim=aulas[i][0];if(rest===0){i++;rest=i<aulas.length?aulas[i][1]:0}}
+   modRes.push({nome,h,ini,fim,falta:need});}
+ }
+ // observações
+ const dias=Object.keys(HRS).map(Number).sort();
+ const sem=dias.reduce((s,k)=>s+HRS[k],0);
+ let o1=juntar(dias.map(k=>`${HRS[k]} h à ${DIAS[k]}-feira`))+` (${sem} h semanais).`;
+ o1+=` Início a ${dmy(START)} e fim a ${dmy(END)} (calendário escolar ${y0}/${String(y0+1).slice(2)}`+(mods.length?'; o cronograma acaba quando as horas da disciplina ficam cumpridas).':`, ${c.ano}.º ano).`);
+ if(END>FIMCAL)o1+=` Prolonga-se para além do fim do ano letivo (${dm(FIMCAL)}) até as horas da disciplina estarem cumpridas.`;
+ if(excesso)o1+=` No último dia (${dm(END)}) só se dá ${HRS[wd(END)]-excesso} h.`;
+ const ferAula=[...fer].filter(t=>t>=START&&t<=END&&(wd(t) in HRS)&&!pausa(t)).sort((a,b)=>a-b);
+ if(ferAula.length)o1+=' Feriados em dia de aula: '+juntar(ferAula.map(dm))+'.';
+ const linhas=[o1];
+ for(const l of (c.obs||'').split('\n').map(s=>s.trim()).filter(Boolean))linhas.push(l);
+ linhas.push('Horas previstas: '+stats.map(([n,a,b,h])=>`${n} (${dm(a)}–${dm(b)}): ${h} h`).join('; ')+`. Total: ${total} h.`);
+ if(porMod){const dif=total-pedido;
+  linhas.push(`Módulos (${pedido} h`+(dif===0?'':dif>0?`; sobram ${dif} h`:`; faltam ${-dif} h`)+'): '+modRes.map(m=>m.ini===null?`${m.nome} (${m.h} h): sem aulas`:m.falta>0?`${m.nome} (${m.h} h): ${dm(m.ini)}–${dm(m.fim)}, faltam ${m.falta} h`:`${m.nome} (${m.h} h): ${dm(m.ini)}–${dm(m.fim)}`).join('; ')+'.');}
+ // grelha: meses set..jul, 5 semanas x 5 dias
+ const meses=[];for(let k=0;k<11;k++){const y=k<4?y0:y0+1,m=k<4?9+k:k-3;const slots=Array(25).fill(null);let t=Date.UTC(y,m-1,1),w=0,st=false;
+  while(new Date(t).getUTCMonth()===m-1){const d=wd(t);if(d<5){if(st&&d===0)w++;st=true;slots[w*5+d]=t}t+=DAY}
+  meses.push(slots.map(t=>{if(t===null||t<START)return null;const fill=natal.has(t)?'FFFF00':carn.has(t)?'8EAADB':pasc.has(t)?'A6A6A6':isClass(t)?'00B050':null;return{t,txt:fer.has(t)?'F':String(new Date(t).getUTCDate()),fill,red:fer.has(t)}}));}
+ return{semHoras,y0,START,END,FIMCAL,stats,total,modRes:porMod?modRes:[],pedido,linhas,meses,ferAula,excesso};
+}
+
+/* ---------- Word ---------- */
+const W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+const kids=(el,n)=>[...el.childNodes].filter(x=>x.nodeType===1&&x.namespaceURI===W&&x.localName===n);
+const kid=(el,n)=>kids(el,n)[0]||null;
+const all=(el,n)=>[...el.getElementsByTagNameNS(W,n)];
+const runText=r=>all(r,'t').map(t=>t.textContent).join('');
+function docx(c,R){
+ const doc=new DOMParser().parseFromString(TEMPLATE.text['word/document.xml'],'application/xml');
+ const mk=n=>doc.createElementNS(W,'w:'+n);
+ const setA=(el,a,v)=>el.setAttributeNS(W,'w:'+a,v);
+ const tbl=all(doc,'tbl')[0];const rows=kids(tbl,'tr');
+ const refP=kid(kids(rows[2],'tc')[7],'p');const refPPr=kid(refP,'pPr').cloneNode(true);const refRPr=kid(kid(refP,'r'),'rPr').cloneNode(true);
+ function setcell(tc,text,fill,red){
+  for(const p of kids(tc,'p'))tc.removeChild(p);
+  const p=mk('p');p.appendChild(refPPr.cloneNode(true));
+  if(text){const r=mk('r'),rpr=refRPr.cloneNode(true);for(const x of kids(rpr,'color'))rpr.removeChild(x);
+   if(red){const col=mk('color');setA(col,'val','FF0000');const sz=kid(rpr,'sz');sz?rpr.insertBefore(col,sz):rpr.appendChild(col)}
+   r.appendChild(rpr);const t=mk('t');t.textContent=text;r.appendChild(t);p.appendChild(r)}
+  tc.appendChild(p);
+  const tcPr=kid(tc,'tcPr');let shd=kid(tcPr,'shd');
+  if(!shd){shd=mk('shd');const b=kid(tcPr,'tcBorders');b?tcPr.insertBefore(shd,b.nextSibling):tcPr.appendChild(shd)}
+  setA(shd,'val','clear');setA(shd,'color','auto');setA(shd,'fill',fill||'FFFFFF');
+ }
+ R.meses.forEach((slots,k)=>{const tcs=kids(rows[k+1],'tc');if(tcs.length!==26)throw new Error('Modelo inesperado');
+  slots.forEach((s,i)=>s?setcell(tcs[i+1],s.txt,s.fill,s.red):setcell(tcs[i+1],'',null,false))});
+ const paras=all(doc,'p').filter(p=>p.parentNode.localName==='body');
+ const ptxt=p=>kids(p,'r').map(runText).join('');
+ function put(p,label,value,ntabs){const rs=kids(p,'r');
+  for(let k=0;k<rs.length;k++)if(runText(rs[k]).trim()===label){const el=rs[k+1];
+   for(const ch of[...el.childNodes])if(ch.nodeType===1&&(ch.localName==='t'||ch.localName==='tab'))el.removeChild(ch);
+   const t=mk('t');t.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');t.textContent=' '+value+(ntabs?'    ':'');el.appendChild(t);
+   for(let j=0;j<ntabs;j++)el.appendChild(mk('tab'));
+   const rpr=kid(el,'rPr');if(rpr)for(const x of kids(rpr,'caps'))rpr.removeChild(x);return}
+  throw new Error('Rótulo não encontrado: '+label)}
+ const p1=paras.find(p=>ptxt(p).includes('Formador:')),p2=paras.find(p=>ptxt(p).includes('Disciplina:'));
+ put(p1,'Formador:',c.formador,3);put(p1,'Ano:',c.ano+'.º',1);put(p1,'Turma:',c.turma,4);put(p1,'Curso:',c.curso,0);
+ put(p2,'Disciplina:',c.disciplina,8);
+ for(const r of kids(p2,'r'))if(runText(r).trim()===':'){const t=kid(r,'t');t.textContent=`: ${R.total} horas`}
+ const obs=paras.find(p=>ptxt(p).startsWith('Observações'));let last=obs;
+ const obsRPr=kid(kids(obs,'r')[0],'rPr');
+ for(const L of R.linhas){const np=obs.cloneNode(true);for(const r of kids(np,'r'))np.removeChild(r);
+  const r=mk('r'),rpr=obsRPr.cloneNode(true);const sz=mk('sz');setA(sz,'val','18');rpr.appendChild(sz);r.appendChild(rpr);
+  const t=mk('t');t.textContent=L;r.appendChild(t);np.appendChild(r);last.parentNode.insertBefore(np,last.nextSibling);last=np}
+ const files={};const ser=new XMLSerializer();
+ files['word/document.xml']=ser.serializeToString(doc);
+ for(const[path,txt]of Object.entries(TEMPLATE.text))if(path.startsWith('word/header')){
+  const h=new DOMParser().parseFromString(txt,'application/xml');
+  for(const t of all(h,'t'))if(t.textContent.toUpperCase().includes('CRONOGRAMA'))t.textContent=`CRONOGRAMA ${R.y0}/${R.y0+1}`;
+  files[path]=ser.serializeToString(h)}
+ const enc=new TextEncoder(),out=[];
+ for(const path of TEMPLATE.order){let data;
+  if(path in TEMPLATE.text){let s=files[path]??TEMPLATE.text[path];if(!s.startsWith('<?xml'))s='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n'+s;data=enc.encode(s)}
+  else data=Uint8Array.from(atob(TEMPLATE.bin[path]),ch=>ch.charCodeAt(0));
+  out.push([path,data])}
+ return zip(out);
+}
+/* zip sem compressão (stored) */
+const CRC=(()=>{const t=new Uint32Array(256);for(let n=0;n<256;n++){let c=n;for(let k=0;k<8;k++)c=c&1?0xEDB88320^(c>>>1):c>>>1;t[n]=c>>>0}return t})();
+const crc32=b=>{let c=0xFFFFFFFF;for(let i=0;i<b.length;i++)c=CRC[(c^b[i])&255]^(c>>>8);return(c^0xFFFFFFFF)>>>0};
+function zip(entries){const enc=new TextEncoder(),parts=[],cen=[];let off=0;
+ for(const[name,data]of entries){const nb=enc.encode(name),crc=crc32(data);
+  const h=new DataView(new ArrayBuffer(30));h.setUint32(0,0x04034b50,true);h.setUint16(4,20,true);h.setUint16(6,0x0800,true);h.setUint16(8,0,true);h.setUint16(10,0,true);h.setUint16(12,0x21,true);h.setUint32(14,crc,true);h.setUint32(18,data.length,true);h.setUint32(22,data.length,true);h.setUint16(26,nb.length,true);
+  parts.push(new Uint8Array(h.buffer),nb,data);
+  const c=new DataView(new ArrayBuffer(46));c.setUint32(0,0x02014b50,true);c.setUint16(4,20,true);c.setUint16(6,20,true);c.setUint16(8,0x0800,true);c.setUint16(12,0,true);c.setUint16(14,0x21,true);c.setUint32(16,crc,true);c.setUint32(20,data.length,true);c.setUint32(24,data.length,true);c.setUint16(28,nb.length,true);c.setUint32(42,off,true);
+  cen.push(new Uint8Array(c.buffer),nb);off+=30+nb.length+data.length}
+ const cl=cen.reduce((s,x)=>s+x.length,0),e=new DataView(new ArrayBuffer(22));e.setUint32(0,0x06054b50,true);e.setUint16(8,entries.length,true);e.setUint16(10,entries.length,true);e.setUint32(12,cl,true);e.setUint32(16,off,true);
+ const all=[...parts,...cen,new Uint8Array(e.buffer)],out=new Uint8Array(all.reduce((s,x)=>s+x.length,0));let p=0;for(const x of all){out.set(x,p);p+=x.length}return out}
+const nomeFicheiro=(c)=>`Cronograma_${c.anoLetivo.replace('/20','.')}_${(c.disciplina||'Disciplina').normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')}_${c.ano}${c.turma}.docx`;
+window.IVS={calcular,docx,nomeFicheiro,feriados,iso};
+
+/* ---------- interface ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+$('al').innerHTML=Object.keys(CALENDARIOS).map(k=>`<option>${k}</option>`).join('');
+const MESES=['Set','Out','Nov','Dez','Jan','Fev','Mar','Abr','Mai','Jun','Jul'];
+function addMod(n='',h=''){const d=document.createElement('div');d.className='mod';
+ d.innerHTML=`<input aria-label="Nome do módulo" placeholder="Módulo ${$('mods').children.length+1}"><input aria-label="Horas" type="number" min="1" inputmode="numeric" placeholder="h"><button type="button" aria-label="Remover módulo">✕</button>`;
+ d.children[0].value=n;d.children[1].value=h;d.children[2].onclick=()=>{d.remove();upd()};$('mods').appendChild(d)}
+$('cursoSel').innerHTML='<option value="">Escolha o curso…</option>'+CURSOS.map(c=>`<option>${esc(c)}</option>`).join('')+'<option value="__outro">Outro…</option>';
+function setCurso(v){if(!v){$('cursoSel').value='';}else if(CURSOS.includes(v))$('cursoSel').value=v;else{$('cursoSel').value='__outro';$('cursoOutro').value=v}$('outroL').hidden=$('cursoSel').value!=='__outro'}
+$('cursoSel').addEventListener('change',()=>{$('outroL').hidden=$('cursoSel').value!=='__outro';if(!$('outroL').hidden)$('cursoOutro').focus()});
+function ler(){const anoLetivo=$('al').value,cal=CALENDARIOS[anoLetivo];
+ return{anoLetivo,ano:$('ano').value,turma:$('turma').value.trim().toUpperCase(),curso:($('cursoSel').value==='__outro'?$('cursoOutro').value:$('cursoSel').value).trim(),disciplina:$('disc').value.trim(),formador:$('form').value.trim(),
+  horas:[0,1,2,3,4].map(i=>Math.max(0,parseInt($('h'+i).value)||0)),
+  modulos:[...$('mods').children].map((d,i)=>[d.children[0].value.trim()||`Módulo ${i+1}`,parseInt(d.children[1].value)||0]).filter(m=>m[1]>0),
+  totalHoras:parseInt($('tot').value)||0,
+  obs:$('obs').value,inicio:$('ini').value||cal.inicio,municipal:$('mun').value}}
+let R=null,C=null;
+function upd(){C=ler();
+ {const sm=C.modulos.reduce((a,m)=>a+m[1],0),t=$('tot');t.disabled=C.modulos.length>0;if(t.disabled)t.value=sm}
+try{localStorage.setItem('ivs-crono',JSON.stringify(C));if(C.formador)localStorage.setItem('ivs-formador',C.formador)}catch(e){}
+ $('err').textContent='';$('ok').textContent='';
+ try{R=calcular(C)}catch(e){R=null;$('err').textContent=e.message;$('kpi').innerHTML='';$('cal').innerHTML='';$('per').innerHTML='';$('ml').innerHTML='';$('gen').disabled=true;return}
+ $('tit').textContent=[C.disciplina||'Disciplina',C.ano+'.º '+C.turma].join(' · ');
+ const falta=[R.semHoras&&'horas de aula no horário semanal',!C.disciplina&&'disciplina',!C.curso&&'curso',!C.formador&&'formador(a)',!C.turma&&'turma'].filter(Boolean);
+ $('err').textContent=falta.length?'Falta preencher: '+falta.join(', ')+'.':'';$('gen').disabled=!!falta.length;
+ $('kpi').innerHTML=`<div><b>${R.total} h</b><span>total de horas letivas</span></div><div><b>${IVS.iso(R.START).split('-').reverse().slice(0,2).join('/')}</b><span>primeira data</span></div><div><b>${IVS.iso(R.END).split('-').reverse().slice(0,2).join('/')}</b><span>${R.END>R.FIMCAL?'fim (prolonga o ano letivo)':'última aula'}</span></div>`;
+ const head='<tr class="wk"><th></th>'+[1,2,3,4,5].map(w=>`<th colspan="5">${w}.ª sem.</th>`).join('')+'</tr><tr class="wk"><th></th>'+Array(5).fill('<th>S</th><th>T</th><th>Q</th><th>Q</th><th>S</th>').join('')+'</tr>';
+ $('cal').innerHTML='<thead>'+head+'</thead><tbody>'+R.meses.map((s,k)=>`<tr><th>${MESES[k]}</th>`+s.map(x=>x?`<td class="${x.red?'f':''}" style="background:${x.fill?'#'+x.fill:'#fff'}">${x.txt}</td>`:'<td></td>').join('')+'</tr>').join('')+'</tbody>';
+ const dm2=t=>IVS.iso(t).split('-').reverse().slice(0,2).join('/');
+ $('per').innerHTML=R.stats.map(([n,a,b,h])=>`<li><span>${n} · ${dm2(a)} a ${dm2(b)}</span><span>${h} h</span></li>`).join('');
+ $('mh').style.display=$('ml').style.display=R.modRes.length?'':'none';
+ $('ml').innerHTML=R.modRes.map(m=>`<li><span>${esc(m.nome)} (${m.h} h)</span><span>${m.ini===null?'sem aulas':dm2(m.ini)+' a '+dm2(m.fim)}</span></li>`).join('');
+}
+let dl=null;
+if(window.claude&&claude.use)claude.use('downloads').then(x=>{dl=x}).catch(()=>{});
+$('gen').onclick=async()=>{if(!R)return;
+ try{const bytes=docx(C,R),name=nomeFicheiro(C),blob=new Blob([bytes],{type:'application/vnd.openxmlformats-officedocument.wordprocessingml.document'});
+  if(dl){await dl.save({filename:name,data:blob})}
+  else{const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+  $('ok').textContent='Gerado: '+name}
+ catch(e){$('ok').textContent=e&&e.code==='declined'?'Download cancelado.':'Não foi possível gerar o ficheiro: '+(e.message||e.code)}};
+$('add').onclick=()=>{addMod();upd();$('mods').lastChild.children[0].focus()};
+$('f').addEventListener('input',upd);$('f').addEventListener('submit',e=>e.preventDefault());
+$('al').onchange=()=>{$('ini').value=CALENDARIOS[$('al').value].inicio;$('mun').value='';upd()};
+// estado guardado
+let s=null;try{s=JSON.parse(localStorage.getItem('ivs-crono'))}catch(e){}
+if(!s||!s.modulos||!s.modulos.length)addMod();
+if(s&&CALENDARIOS[s.anoLetivo]){$('al').value=s.anoLetivo;$('ano').value=s.ano;$('turma').value=s.turma;setCurso(s.curso);$('disc').value=s.disciplina;s.horas.forEach((h,i)=>$('h'+i).value=h);s.modulos.forEach(m=>addMod(m[0],m[1]));if(s.modulos.length)$('dm').open=true;else $('tot').value=s.totalHoras||'';$('obs').value=s.obs||'';$('ini').value=s.inicio||'';$('mun').value=s.municipal||''}
+try{$('form').value=localStorage.getItem('ivs-formador')||(s&&s.formador)||''}catch(e){}
+if(!$('ini').value)$('ini').value=CALENDARIOS[$('al').value].inicio;
+const y=+$('al').value.slice(0,4);if(!$('mun').value)$('mun').value=(y+1)+'-'+MUNICIPAL;
+$('foot').textContent='Calendário escolar: '+Object.entries(CALENDARIOS).map(([k,v])=>k+' ('+v.fonte+')').join(', ')+'. Feriados nacionais calculados automaticamente; feriado municipal da Sertã a 24 de junho.';
+upd();
+}
+</script>
+</body>
+</html>
