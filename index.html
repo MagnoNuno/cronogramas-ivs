@@ -8,13 +8,13 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#0b0f1a,#e8ecf8);--mut:light-dark(#4a5470,#a3acc6);--zone:light-dark(#eef2ff,#141a2e);--line:light-dark(#c9d2ee,#2a3352);--co:#1240e0;--co2:light-dark(#1240e0,#7d9bff);--err:light-dark(#b3141c,#ff8a8f);
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1220);--ink:light-dark(#14213d,#e6ebf2);--mut:light-dark(#5b6678,#a4afc0);--zone:light-dark(#f3f5f8,#141d2e);--line:light-dark(#d5dbe3,#2b3649);--co:#0b2447;--co2:light-dark(#0b2447,#9db8e0);--ac:light-dark(#0f8b8d,#3cc4c4);--err:light-dark(#b3141c,#ff8a8f);
 --nat:#FFFF00;--car:#8EAADB;--pas:#A6A6A6;--aula:#00B050}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0}
-header{background:var(--co);color:#fff}
+header{background:var(--co);color:#fff;border-bottom:4px solid #0f8b8d}
 header div{max-width:1240px;margin:auto;padding:18px 20px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
 header h1{font-size:clamp(28px,4vw,40px);line-height:1.05}
 header p{margin:0;opacity:.9;font-size:15px}
@@ -22,7 +22,8 @@ main{max-width:1240px;margin:auto;padding:20px;display:grid;grid-template-column
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:901px){.res{position:sticky;top:12px}}
 section{background:var(--zone);border-radius:6px;padding:16px;margin-bottom:16px}
-section h2{font-size:18px;margin-bottom:10px}
+section h2{font-size:18px;margin-bottom:10px;color:var(--co2)}
+section{border-top:3px solid var(--co2)}
 label{display:block;font-size:14px;color:var(--mut);font-weight:500}
 input,select,textarea{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:9px 10px;width:100%;min-height:44px;margin-top:3px}
 textarea{min-height:70px;resize:vertical}
@@ -41,7 +42,7 @@ button:disabled{opacity:.45;cursor:not-allowed}
 details summary{cursor:pointer;font-weight:600;min-height:32px}
 .res h2{font-size:22px;margin-bottom:6px}
 .kpi{display:flex;flex-wrap:wrap;gap:8px 28px;margin:8px 0 14px}
-.kpi b{display:block;font:600 34px/1.05 "Space Grotesk",sans-serif;color:var(--co2)}
+.kpi b{display:block;font:600 34px/1.05 "Space Grotesk",sans-serif;color:var(--ac)}
 .kpi span{font-size:14px;color:var(--mut)}
 .msg{padding:10px 12px;border-left:4px solid var(--err);background:var(--bg);color:var(--err);margin:0 0 12px;font-weight:500}
 .msg:empty{display:none}
@@ -59,6 +60,7 @@ table{border-collapse:collapse;width:100%}
 .list li span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
 .scroll{overflow-x:auto}
 footer{max-width:1240px;margin:auto;padding:0 20px 28px;font-size:14px;color:var(--mut)}
+.sig{background:var(--co);color:#fff;text-align:center;padding:14px 20px;font:500 15px Inter,sans-serif;letter-spacing:.02em}
 #ok{font-size:14px;color:var(--mut);margin:8px 0 0;min-height:1.4em}
 </style>
 </head>
@@ -129,6 +131,7 @@ footer{max-width:1240px;margin:auto;padding:0 20px 28px;font-size:14px;color:var
 </div>
 </main>
 <footer id="foot"></footer>
+<div class="sig">Invyra Chron - Nuno Magno</div>
 <script>
 /* ===== Calendário escolar: atualizar uma vez por ano (julho), quando sai o despacho ===== */
 const CALENDARIOS={
