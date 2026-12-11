@@ -7,7 +7,6 @@ O professor escolhe o curso, a turma e a disciplina, indica o horário semanal e
 ## Regras
 
 - Feriados nacionais calculados automaticamente (os móveis a partir da Páscoa). Feriado municipal da Sertã: 24 de junho.
-- O cronograma dá exatamente as horas da disciplina. Se faltarem aulas, prolonga-se para lá do fim do ano letivo (até 31 de julho). Se sobrarem, acaba quando as horas ficam cumpridas.
 
 ## Atualização anual (julho, quando sai o despacho do calendário escolar)
 

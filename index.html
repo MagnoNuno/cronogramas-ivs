@@ -95,7 +95,7 @@ footer{max-width:1240px;margin:auto;padding:0 20px 28px;font-size:14px;color:var
  <section>
   <h2>3. Horas da disciplina</h2>
   <label>Total de horas a dar este ano<input id="tot" type="number" min="1" inputmode="numeric" placeholder="Ex.: 60"></label>
-  <p class="hint">O cronograma dá exatamente estas horas: acaba quando ficam cumpridas, ou prolonga-se até julho se faltarem aulas. Em branco, conta todas as aulas até ao fim do ano letivo.</p>
+  <p class="hint">Em branco, conta todas as aulas até ao fim do ano letivo.</p>
   <details id="dm" style="margin-top:10px"><summary>Dividir por módulos (opcional)</summary>
    <p class="hint" style="margin:4px 0 8px">Por ordem de lecionação. O total passa a ser a soma dos módulos, e as observações indicam o início e o fim de cada um.</p>
    <div class="mods" id="mods"></div>
@@ -208,8 +208,7 @@ function calcular(c){
  const dias=Object.keys(HRS).map(Number).sort();
  const sem=dias.reduce((s,k)=>s+HRS[k],0);
  let o1=juntar(dias.map(k=>`${HRS[k]} h à ${DIAS[k]}-feira`))+` (${sem} h semanais).`;
- o1+=` Início a ${dmy(START)} e fim a ${dmy(END)} (calendário escolar ${y0}/${String(y0+1).slice(2)}`+(mods.length?'; o cronograma acaba quando as horas da disciplina ficam cumpridas).':`, ${c.ano}.º ano).`);
- if(END>FIMCAL)o1+=` Prolonga-se para além do fim do ano letivo (${dm(FIMCAL)}) até as horas da disciplina estarem cumpridas.`;
+ o1+=` Início a ${dmy(START)} e fim a ${dmy(END)} (calendário escolar ${y0}/${String(y0+1).slice(2)}`+`, ${c.ano}.º ano).`;
  if(excesso)o1+=` No último dia (${dm(END)}) só se dá ${HRS[wd(END)]-excesso} h.`;
  const ferAula=[...fer].filter(t=>t>=START&&t<=END&&(wd(t) in HRS)&&!pausa(t)).sort((a,b)=>a-b);
  if(ferAula.length)o1+=' Feriados em dia de aula: '+juntar(ferAula.map(dm))+'.';
@@ -321,7 +320,7 @@ try{localStorage.setItem('ivs-crono',JSON.stringify(C));if(C.formador)localStora
  $('tit').textContent=[C.disciplina||'Disciplina',C.ano+'.º '+C.turma].join(' · ');
  const falta=[R.semHoras&&'horas de aula no horário semanal',!C.disciplina&&'disciplina',!C.curso&&'curso',!C.formador&&'formador(a)',!C.turma&&'turma'].filter(Boolean);
  $('err').textContent=falta.length?'Falta preencher: '+falta.join(', ')+'.':'';$('gen').disabled=!!falta.length;
- $('kpi').innerHTML=`<div><b>${R.total} h</b><span>total de horas letivas</span></div><div><b>${IVS.iso(R.START).split('-').reverse().slice(0,2).join('/')}</b><span>primeira data</span></div><div><b>${IVS.iso(R.END).split('-').reverse().slice(0,2).join('/')}</b><span>${R.END>R.FIMCAL?'fim (prolonga o ano letivo)':'última aula'}</span></div>`;
+ $('kpi').innerHTML=`<div><b>${R.total} h</b><span>total de horas letivas</span></div><div><b>${IVS.iso(R.START).split('-').reverse().slice(0,2).join('/')}</b><span>primeira data</span></div><div><b>${IVS.iso(R.END).split('-').reverse().slice(0,2).join('/')}</b><span>última aula</span></div>`;
  const head='<tr class="wk"><th></th>'+[1,2,3,4,5].map(w=>`<th colspan="5">${w}.ª sem.</th>`).join('')+'</tr><tr class="wk"><th></th>'+Array(5).fill('<th>S</th><th>T</th><th>Q</th><th>Q</th><th>S</th>').join('')+'</tr>';
  $('cal').innerHTML='<thead>'+head+'</thead><tbody>'+R.meses.map((s,k)=>`<tr><th>${MESES[k]}</th>`+s.map(x=>x?`<td class="${x.red?'f':''}" style="background:${x.fill?'#'+x.fill:'#fff'}">${x.txt}</td>`:'<td></td>').join('')+'</tr>').join('')+'</tbody>';
  const dm2=t=>IVS.iso(t).split('-').reverse().slice(0,2).join('/');
