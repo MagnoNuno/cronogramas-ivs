@@ -263,6 +263,16 @@ function docx(c,R){
  put(p1,'Formador:',c.formador,3);put(p1,'Ano:',c.ano+'.º',1);put(p1,'Turma:',c.turma,4);put(p1,'Curso:',c.curso,0);
  put(p2,'Disciplina:',c.disciplina,8);
  for(const r of kids(p2,'r'))if(runText(r).trim()===':'){const t=kid(r,'t');t.textContent=`: ${R.total} horas`}
+ // legenda: quadrados em linha (os do modelo são flutuantes e ficam por cima do texto)
+ const leg=paras.find(p=>ptxt(p).includes('Feriado')&&ptxt(p).includes('Previstas'));
+ if(leg){for(const r of kids(leg,'r'))leg.removeChild(r);
+  const run=(txt,{color,fill}={})=>{const r=mk('r'),pr=mk('rPr'),f=mk('rFonts');for(const k of['ascii','hAnsi','cs'])setA(f,k,'Arial Black');pr.appendChild(f);pr.appendChild(mk('b'));
+   if(color){const c=mk('color');setA(c,'val',color);pr.appendChild(c)}
+   if(fill){const bd=mk('bdr');setA(bd,'val','single');setA(bd,'sz','8');setA(bd,'space','0');setA(bd,'color','000000');pr.appendChild(bd);const sh=mk('shd');setA(sh,'val','clear');setA(sh,'color','auto');setA(sh,'fill',fill);pr.appendChild(sh)}
+   r.appendChild(pr);const t=mk('t');t.setAttributeNS('http://www.w3.org/XML/1998/namespace','xml:space','preserve');t.textContent=txt;r.appendChild(t);leg.appendChild(r)};
+  const box='\u2003',gap='\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0\u00A0';
+  run('F',{color:'FF0000'});run(' – Feriado'+gap);
+  for(const[fill,txt]of[['FFFF00','Férias de Natal'],['8EAADB','Carnaval'],['A6A6A6','Férias da Páscoa'],['00B050','Aulas Previstas']]){run(box,{fill});run(' '+txt+(txt==='Aulas Previstas'?'':gap))}}
  const obs=paras.find(p=>ptxt(p).startsWith('Observações'));let last=obs;
  const obsRPr=kid(kids(obs,'r')[0],'rPr');
  for(const L of R.linhas){const np=obs.cloneNode(true);for(const r of kids(np,'r'))np.removeChild(r);
