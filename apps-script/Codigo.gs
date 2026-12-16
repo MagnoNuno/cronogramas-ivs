@@ -14,7 +14,7 @@
  * com uma conta @ivs.pt: o token é verificado aqui, no servidor da Google.
  * Cada gravação fica registada na aba «Registo» (quem, quando, que turma).
  */
-const CLIENT_ID = 'COLAR_AQUI.apps.googleusercontent.com';
+const CLIENT_ID = '1010861468965-rtu2b8dhs4m4ejln4jjlel6l3dso3qk0.apps.googleusercontent.com';
 const DOMINIO = 'ivs.pt';
 const ABA = 'Turmas', REGISTO = 'Registo';
 const COLS = ['id', 'curso', 'nome', 'ficheiro', 'atualizado', 'gravadoPor', 'json'];
