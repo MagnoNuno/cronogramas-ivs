@@ -4,20 +4,76 @@
  "turmas": [
   {
    "id": "tecnico-de-desporto-11",
-   "nome": "11.º · Técnico de Desporto",
+   "nome": "11.º B",
    "ano": "11",
    "anoLetivo": "2026/2027",
-   "ref": "2026-12-16",
+   "ref": "2026-12-15",
    "disciplinas": [
     {
-     "id": "tecnico-de-desporto-11-educacao-fisica",
-     "nome": "Educação Física",
-     "sumariadas": 0,
-     "total": 50,
+     "id": "tecnico-de-desporto-11-portugues",
+     "nome": "Português",
+     "sumariadas": 48,
+     "total": "",
+     "horas": [
+      0,
+      2,
+      0,
+      2,
+      0
+     ],
+     "inicio": ""
+    },
+    {
+     "id": "tecnico-de-desporto-11-ingles",
+     "nome": "Inglês",
+     "sumariadas": 28,
+     "total": "",
      "horas": [
       0,
       0,
+      1,
+      1,
+      0
+     ],
+     "inicio": ""
+    },
+    {
+     "id": "tecnico-de-desporto-11-area-de-integracão",
+     "nome": "Área de Integração",
+     "sumariadas": 36,
+     "total": "",
+     "horas": [
       0,
+      2,
+      0,
+      0,
+      1
+     ],
+     "inicio": ""
+    },
+    {
+     "id": "tecnico-de-desporto-11-matematica",
+     "nome": "Matemática",
+     "sumariadas": 21,
+     "total": "",
+     "horas": [
+      0,
+      1,
+      1,
+      0,
+      0
+     ],
+     "inicio": ""
+    },
+    {
+     "id": "tecnico-de-desporto-11-educacao-fisica",
+     "nome": "Educação Física",
+     "sumariadas": 22,
+     "total": 50,
+     "horas": [
+      1,
+      0,
+      1,
       0,
       0
      ],
@@ -26,26 +82,26 @@
     {
      "id": "tecnico-de-desporto-11-desporto-introducao",
      "nome": "Desporto Introdução",
-     "sumariadas": 0,
-     "total": 115,
+     "sumariadas": 37,
+     "total": 75,
      "horas": [
+      1,
       0,
+      1,
       0,
-      0,
-      0,
-      0
+      1
      ],
      "inicio": ""
     },
     {
      "id": "tecnico-de-desporto-11-estudo-do-movimento",
      "nome": "Estudo do Movimento",
-     "sumariadas": 0,
-     "total": 60,
+     "sumariadas": 21,
+     "total": "",
      "horas": [
+      1,
       0,
-      0,
-      0,
+      1,
       0,
       0
      ],
@@ -54,48 +110,49 @@
     {
      "id": "tecnico-de-desporto-11-modalidades-desportivas-coletivas-e-individuais",
      "nome": "Modalidades Desportivas Coletivas e Individuais",
-     "sumariadas": 0,
-     "total": 205,
+     "sumariadas": 126,
+     "total": 250,
      "horas": [
-      0,
-      0,
-      0,
-      0,
-      0
+      2,
+      2,
+      2,
+      2,
+      2
      ],
      "inicio": ""
     },
     {
      "id": "tecnico-de-desporto-11-atividades-de-ginasio",
      "nome": "Atividades de Ginásio",
-     "sumariadas": 0,
-     "total": 60,
+     "sumariadas": 49,
+     "total": 100,
      "horas": [
       0,
       0,
       0,
-      0,
-      0
+      2,
+      2
      ],
      "inicio": ""
     },
     {
      "id": "tecnico-de-desporto-11-atividades-ao-ar-livre",
      "nome": "Atividades ao Ar Livre",
-     "sumariadas": 0,
-     "total": 20,
+     "sumariadas": 31,
+     "total": 50,
      "horas": [
+      1,
       0,
       0,
       0,
-      0,
-      0
+      1
      ],
      "inicio": ""
     }
    ],
    "ficheiro": "11DESP.json",
-   "atualizado": "2026-12-16T10:00:00Z"
+   "atualizado": "2026-12-16T11:31:00Z",
+   "curso": "Técnico de Desporto"
   }
  ]
 }
