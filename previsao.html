@@ -41,6 +41,8 @@ button.main:hover{background:light-dark(#3b3a36,#d8c592)}
 button.perigo{color:var(--err)}
 button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .bar-top{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.cab{display:flex;align-items:center;gap:12px;margin-bottom:10px}.cab h2{margin:0}.cab button{min-height:38px}
+.tc.curso b{font-size:20px}
 .turmas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
 .tc{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card2);border:1px solid var(--line);border-top:3px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--mut)}
 .tc b{font:400 18px var(--serif);color:var(--ink)}
@@ -128,11 +130,12 @@ dialog h2{font-size:22px;margin-bottom:8px}
 <header><div><img src="assets/logo-ivs-claro.png" alt="Instituto Vaz Serra" class="logo"><div class="brand"><h1>Previsão do fim das disciplinas</h1><p>Quando acaba cada disciplina e quando acaba a turma</p></div><a class="nav" href="./">← Cronogramas IVS</a></div></header>
 <main>
  <section class="noprint">
-  <h2>Turmas</h2>
+  <div class="cab"><button type="button" id="voltar" class="ghost" hidden>← Cursos</button><h2 id="tTit">Cursos</h2></div>
   <div class="turmas" id="turmas" role="list"></div>
   <p class="hint" id="siteMsg"></p>
   <div class="bar-top" style="margin-top:10px">
    <div class="acts">
+    <button type="button" id="novoC" hidden>+ Novo curso</button>
     <button type="button" id="novaT">+ Nova turma</button>
     <button type="button" id="dupT" class="ghost">Duplicar</button>
     <button type="button" id="apagaT" class="ghost">Apagar turma</button>
@@ -143,6 +146,7 @@ dialog h2{font-size:22px;margin-bottom:8px}
  <section>
   <h2>1. Turma</h2>
   <div class="g">
+   <label>Curso<input id="tCurso" list="cursosL" placeholder="Ex.: Técnico de Desporto"><datalist id="cursosL"></datalist></label>
    <label>Nome da turma<input id="tNome" placeholder="Ex.: 10.º C"></label>
    <label>Ano<select id="tAno"><option value="10">10.º</option><option value="11">11.º</option><option value="12">12.º</option></select></label>
    <label>Ano letivo<select id="tAL"></select></label>
@@ -292,6 +296,7 @@ const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const agora=()=>new Date().toISOString();
 const mexeu=(t=T())=>{t.atualizado=agora();guardar()};
 if(!S.site)S.site={};      /* id da turma -> {ficheiro, atualizado} da versão publicada no site */
+S.vista=null;     /* abre sempre na lista de cursos */
 if(!S.ocultas)S.ocultas=[]; /* turmas do site que se apagaram neste computador */
 const vazia=t=>!t.nome&&!t.disciplinas.some(d=>d.nome||d.total);
 function estadoT(t){const v=S.site[t.id];if(!v)return['só neste computador','w'];if(!t.atualizado||t.atualizado>v.atualizado)return['alterada, por publicar','w'];return['igual ao site','ok']}
@@ -309,9 +314,26 @@ function resumoT(t){const rs=t.disciplinas.map(d=>prever(t,d));
  const ok=rs.filter(r=>r.estado==='ok'),cab=rs.some(r=>r.estado==='naoCabe');
  const fim=cab?'<strong style="color:var(--err)">não cabe</strong>':ok.length?'<strong>'+dmy(Math.max(...ok.map(r=>r.fim)))+'</strong>':rs.length&&rs.every(r=>r.estado==='concluida')?'<strong>concluída</strong>':'por preencher';
  return{sum,tot,fim}}
-function listaTurmas(){const a=T();
- $('turmas').innerHTML=S.turmas.map(t=>{const r=resumoT(t),[e,c]=estadoT(t);
-  return`<button type="button" class="tc" role="listitem" data-t="${esc(t.id)}" aria-current="${t===a}"><b>${esc(nomeT(t))}</b><span>${t.ref?`Até ${dmy(D(t.ref))} foram sumariadas ${hh(r.sum)} de ${hh(r.tot)}`:`Sem sumários registados · ${hh(r.tot)}`}</span><span class="f">Fim previsto: ${r.fim}</span><span class="tag ${c}">${e}</span></button>`}).join('');
+const SEM='Sem curso';
+const cursoT=t=>(t.curso||'').trim()||(t.nome.includes('·')?t.nome.split('·').pop().trim():'')||SEM;
+const curtoT=t=>{const n=nomeT(t),c=cursoT(t);return n.endsWith(' · '+c)?n.slice(0,-(c.length+3)):n};
+const ordAno=(a,b)=>(+a.ano-+b.ano)||nomeT(a).localeCompare(nomeT(b),'pt');
+function listaTurmas(){const a=T(),vc=S.vista;
+ const cursos=[...new Set(S.turmas.map(cursoT))].sort((x,y)=>(x===SEM)-(y===SEM)||x.localeCompare(y,'pt'));
+ $('cursosL').innerHTML=cursos.filter(c=>c!==SEM).map(c=>`<option value="${esc(c)}">`).join('');
+ if(vc&&!cursos.includes(vc))S.vista=null;
+ const emCurso=!!S.vista;
+ $('voltar').hidden=!emCurso;$('tTit').textContent=emCurso?S.vista:'Cursos';
+ $('novaT').hidden=$('dupT').hidden=$('apagaT').hidden=!emCurso;$('novoC').hidden=emCurso;
+ if(!emCurso){
+  $('turmas').innerHTML=cursos.map(c=>{const ts=S.turmas.filter(t=>cursoT(t)===c).sort(ordAno);
+   const fins=ts.map(t=>{const rs=t.disciplinas.map(d=>prever(t,d));return rs.some(r=>r.estado==='naoCabe')?Infinity:Math.max(-Infinity,...rs.filter(r=>r.estado==='ok').map(r=>r.fim))});
+   const mx=Math.max(...fins),pp=ts.filter(t=>estadoT(t)[1]==='w').length;
+   const fim=mx===Infinity?'<strong style="color:var(--err)">não cabe</strong>':mx>-Infinity?'<strong>'+dmy(mx)+'</strong>':'por preencher';
+   return`<button type="button" class="tc curso" role="listitem" data-c="${esc(c)}" aria-current="${cursoT(a)===c}"><b>${esc(c)}</b><span>${ts.length} turma${ts.length>1?'s':''}: ${esc(ts.map(curtoT).join(', '))}</span><span class="f">Fim mais tardio: ${fim}</span>${pp?`<span class="tag w">${pp} por publicar</span>`:'<span class="tag ok">igual ao site</span>'}</button>`}).join('');
+  return}
+ $('turmas').innerHTML=S.turmas.filter(t=>cursoT(t)===S.vista).sort(ordAno).map(t=>{const r=resumoT(t),[e,c]=estadoT(t);
+  return`<button type="button" class="tc" role="listitem" data-t="${esc(t.id)}" aria-current="${t===a}"><b>${esc(curtoT(t))}</b><span>${t.ref?`Até ${dmy(D(t.ref))} foram sumariadas ${hh(r.sum)} de ${hh(r.tot)}`:`Sem sumários registados · ${hh(r.tot)}`}</span><span class="f">Fim previsto: ${r.fim}</span><span class="tag ${c}">${e}</span></button>`}).join('');
  $('apagaT').disabled=S.turmas.length<2&&vazia(a)}
 
 function cartao(d,i){
@@ -427,12 +449,12 @@ function linhaTempo(t,c,rs){
 }
 
 function carregaTurma(){const t=T();
- $('tNome').value=t.nome;$('tAno').value=t.ano;$('tAL').value=CALENDARIOS[t.anoLetivo]?t.anoLetivo:AL0;$('tRef').value=t.ref||'';
+ $('tCurso').value=cursoT(t)===SEM?'':cursoT(t);$('tNome').value=t.nome;$('tAno').value=t.ano;$('tAL').value=CALENDARIOS[t.anoLetivo]?t.anoLetivo:AL0;$('tRef').value=t.ref||'';
  desenhaDiscs();resumo();}
 
 /* edição */
 document.addEventListener('input',e=>{const el=e.target,t=T();
- if(el.id==='tNome')t.nome=el.value;else if(el.id==='tAno')t.ano=el.value;else if(el.id==='tAL')t.anoLetivo=el.value;else if(el.id==='tRef')t.ref=el.value;
+ if(el.id==='tCurso'){t.curso=el.value;S.vista=cursoT(t)}else if(el.id==='tNome')t.nome=el.value;else if(el.id==='tAno')t.ano=el.value;else if(el.id==='tAL')t.anoLetivo=el.value;else if(el.id==='tRef')t.ref=el.value;
  else{const card=el.closest('.disc');if(!card)return;const d=t.disciplinas.find(x=>x.id===card.dataset.id);if(!d)return;
   if(el.dataset.k){d[el.dataset.k]=el.type==='number'?(el.value===''?'':Math.max(0,+el.value)):el.value}
   else if(el.dataset.h!=null)d.horas[+el.dataset.h]=Math.max(0,+el.value||0);}
@@ -449,8 +471,12 @@ $('discs').addEventListener('click',e=>{const b=e.target.closest('[data-del]');i
 $('addD').onclick=()=>{const t=T();t.disciplinas.push(novaDisc());mexeu(t);desenhaDiscs();resumo();$('discs').lastChild.querySelector('[data-k=nome]').focus()};
 $('hoje').onclick=()=>{$('tRef').value=hoje();T().ref=hoje();mexeu();resumo()};
 
-$('turmas').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.atual=b.dataset.t;guardar();carregaTurma()});
-$('novaT').onclick=()=>{const t=novaTurma({anoLetivo:T().anoLetivo});t.atualizado=agora();S.turmas.push(t);S.atual=t.id;guardar();carregaTurma();$('tNome').focus()};
+$('turmas').addEventListener('click',e=>{const c=e.target.closest('[data-c]');
+ if(c){S.vista=c.dataset.c;const ts=S.turmas.filter(t=>cursoT(t)===S.vista).sort(ordAno);if(cursoT(T())!==S.vista&&ts.length)S.atual=ts[0].id;guardar();carregaTurma();$('voltar').focus();return}
+ const b=e.target.closest('[data-t]');if(!b)return;S.atual=b.dataset.t;guardar();carregaTurma()});
+$('voltar').onclick=()=>{S.vista=null;guardar();listaTurmas();$('turmas').querySelector('[aria-current=true]')?.focus()};
+$('novoC').onclick=()=>{const t=novaTurma({anoLetivo:T().anoLetivo,curso:'Novo curso'});t.atualizado=agora();S.turmas.push(t);S.atual=t.id;S.vista='Novo curso';guardar();carregaTurma();$('tCurso').focus();$('tCurso').select()};
+$('novaT').onclick=()=>{const t=novaTurma({anoLetivo:T().anoLetivo,curso:S.vista&&S.vista!==SEM?S.vista:''});t.atualizado=agora();S.turmas.push(t);S.atual=t.id;guardar();carregaTurma();$('tNome').focus()};
 $('dupT').onclick=()=>{const o=T(),t=JSON.parse(JSON.stringify(o));t.id=uid();t.nome=(o.nome||'Turma')+' (cópia)';t.disciplinas.forEach(d=>d.id=uid());delete t.ficheiro;t.atualizado=agora();S.turmas.push(t);S.atual=t.id;guardar();carregaTurma();$('tNome').focus();$('tNome').select()};
 $('apagaT').onclick=()=>{const o=T(),i=S.turmas.indexOf(o);S.turmas.splice(i,1);if(S.site[o.id])S.ocultas.push(o.id);if(!S.turmas.length)S.turmas.push(novaTurma());S.atual=S.turmas[Math.max(0,i-1)].id;guardar();carregaTurma();
  toast(`Apagada: ${nomeT(o)}`,()=>{if(S.turmas.length===1&&!S.turmas[0].nome&&!S.turmas[0].disciplinas.some(d=>d.nome||d.total))S.turmas.length=0;S.ocultas=S.ocultas.filter(x=>x!==o.id);S.turmas.splice(i,0,o);S.atual=o.id;guardar();carregaTurma()})};
@@ -492,7 +518,7 @@ $('pub').onclick=()=>{const t=T();const f=nomeFich(t);t.ficheiro=f;guardar();
 function limpaTurma(t){
  const num=v=>v===''||v==null?'':Math.max(0,+v||0);
  return{id:String(t.id||uid()),nome:String(t.nome||''),ano:['10','11','12'].includes(String(t.ano))?String(t.ano):'10',anoLetivo:String(t.anoLetivo||AL0),ref:/^\d{4}-\d\d-\d\d$/.test(t.ref||'')?t.ref:'',
-  ficheiro:/^[A-Za-z0-9_-]+\.json$/.test(t.ficheiro||'')?t.ficheiro:undefined,atualizado:typeof t.atualizado==='string'?t.atualizado:undefined,
+  curso:typeof t.curso==='string'?t.curso:'',ficheiro:/^[A-Za-z0-9_-]+\.json$/.test(t.ficheiro||'')?t.ficheiro:undefined,atualizado:typeof t.atualizado==='string'?t.atualizado:undefined,
   disciplinas:(Array.isArray(t.disciplinas)?t.disciplinas:[]).map(d=>({id:String(d.id||uid()),nome:String(d.nome||''),sumariadas:num(d.sumariadas),total:num(d.total),
    horas:[0,1,2,3,4].map(k=>Math.max(0,+(d.horas||[])[k]||0)),inicio:/^\d{4}-\d\d-\d\d$/.test(d.inicio||'')?d.inicio:''}))}}
 $('impF').onchange=async()=>{const f=$('impF').files[0];$('impF').value='';if(!f)return;
