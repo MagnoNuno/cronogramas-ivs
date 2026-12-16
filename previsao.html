@@ -190,11 +190,20 @@ dialog h2{font-size:22px;margin-bottom:8px}
    <button type="button" id="prt" class="ghost">Imprimir / PDF</button>
   </div>
   <h3 style="font-size:16px;margin:16px 0 4px">Gravar no site</h3>
-  <p class="hint" style="margin:0 0 10px">Para esta turma abrir já preenchida em qualquer computador: descarregue o ficheiro e carregue-o na pasta <b>dados</b> do repositório no GitHub. Se já existir, o GitHub substitui-o.</p>
+  <p class="hint" style="margin:0 0 10px">Grava a turma no site, para abrir já preenchida em qualquer computador. Fica visível em 1 a 2 minutos. Só grava quem tiver a chave do GitHub neste browser.</p>
   <div class="addrow" style="margin-top:0">
-   <button type="button" id="pub" class="main">Descarregar esta turma para o site</button>
+   <button type="button" id="gravar" class="main">Gravar esta turma no site</button>
+   <button type="button" id="gravarAll">Gravar todas</button>
+   <button type="button" id="chaveBtn" class="ghost">Chave do GitHub…</button>
+  </div>
+  <p class="hint" id="gravMsg" role="status"></p>
+  <details style="margin-top:6px"><summary class="hint" style="cursor:pointer">Sem chave neste computador? Descarregar o ficheiro</summary>
+  <div class="addrow">
+   <button type="button" id="pub">Descarregar esta turma</button>
    <button type="button" id="pubAll">Descarregar todas</button>
    <a class="btn" id="pubLink" href="https://github.com/MagnoNuno/cronogramas-ivs/upload/main/dados" target="_blank" rel="noopener">Abrir a pasta dados no GitHub ↗</a>
+  </div></details>
+  <div>
    <input type="file" id="impF" accept=".json,application/json" hidden>
   </div>
   <p class="hint" id="impMsg"></p>
@@ -213,6 +222,22 @@ dialog h2{font-size:22px;margin-bottom:8px}
   <button type="button" id="rAll" class="main">Limpar todas as turmas</button>
   <button type="button" id="rUma">Só esta turma</button>
   <button type="button" id="rNao" class="ghost">Cancelar</button>
+ </div>
+</dialog>
+<dialog id="dlgK" aria-labelledby="dlgKT">
+ <h2 id="dlgKT">Chave do GitHub</h2>
+ <p class="hint" style="margin:0 0 8px">Crie-a uma vez e cole-a aqui. Fica guardada só neste browser.</p>
+ <ol class="hint" style="padding-left:20px;margin:0 0 10px">
+  <li>Abra <a href="https://github.com/settings/personal-access-tokens/new" target="_blank" rel="noopener">github.com › Fine-grained token</a>.</li>
+  <li>Em <b>Repository access</b>, escolha <b>Only select repositories</b> e <b>cronogramas-ivs</b>.</li>
+  <li>Em <b>Permissions › Contents</b>, escolha <b>Read and write</b>.</li>
+  <li>Carregue em <b>Generate token</b>, copie e cole aqui.</li>
+ </ol>
+ <label>Chave<input id="kIn" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"></label>
+ <div class="addrow">
+  <button type="button" id="kOk" class="main">Guardar e gravar</button>
+  <button type="button" id="kDel" class="ghost">Esquecer a chave</button>
+  <button type="button" id="kNao" class="ghost">Cancelar</button>
  </div>
 </dialog>
 <p id="foot"></p>
@@ -521,7 +546,37 @@ function limpar(lista){const antes=JSON.parse(JSON.stringify(S));
  toast(lista.length>1?`Sumários limpos em ${lista.length} turmas.`:`Sumários limpos: ${nomeT(lista[0])}.`,()=>{S=antes;guardar();carregaTurma()})}
 $('rAll').onclick=()=>limpar(S.turmas);
 $('rUma').onclick=()=>limpar([T()]);
-const nomeFich=t=>t.ficheiro||(slug(nomeT(t)).replace(/_/g,'')||'turma')+'.json';
+/* gravar no site pela API do GitHub (chave só neste browser) */
+const REPO='MagnoNuno/cronogramas-ivs',TKEY='ivs-previsao-chave';
+const chave=()=>{try{return localStorage.getItem(TKEY)||''}catch(e){return''}};
+async function gh(path,opt){const r=await fetch('https://api.github.com/repos/'+REPO+'/contents/'+path,{cache:'no-store',...opt,headers:{Authorization:'Bearer '+chave(),Accept:'application/vnd.github+json'}});
+ if(r.status===404&&!(opt&&opt.method))return null;
+ if(!r.ok)throw new Error(r.status===401?'a chave não é válida ou expirou':r.status===403||r.status===404?'a chave não tem permissão para gravar neste repositório':r.status===409?'o ficheiro mudou entretanto, tente outra vez':'o GitHub respondeu '+r.status);
+ return r.json()}
+const b64=s=>{let x='';for(const c of new TextEncoder().encode(s))x+=String.fromCharCode(c);return btoa(x)};
+async function gravarFich(path,obj,msg){const cur=await gh(path);return gh(path,{method:'PUT',body:JSON.stringify({message:msg,content:b64(JSON.stringify(obj,null,1)+'\n'),branch:'main',...(cur?{sha:cur.sha}:{})})})}
+let pendente=null;
+async function gravar(lista){
+ lista=lista.filter(t=>!vazia(t));if(!lista.length)return;
+ if(!chave()){pendente=lista;$('kIn').value='';$('dlgK').showModal();return}
+ const btns=[$('gravar'),$('gravarAll')];btns.forEach(b=>b.disabled=true);
+ try{const novos=[];
+  for(const [i,t] of lista.entries()){$('gravMsg').textContent=`A gravar ${nomeT(t)}${lista.length>1?` (${i+1} de ${lista.length})`:''}…`;
+   const f=nomeFich(t);t.ficheiro=f;if(!t.atualizado)t.atualizado=agora();
+   await gravarFich('dados/'+f,{app:'previsao-ivs',versao:1,turmas:[t]},'Previsão: '+nomeT(t));
+   S.site[t.id]={ficheiro:f,atualizado:t.atualizado};if(!SITE_FICH.includes(f))novos.push(f);guardar()}
+  if(novos.length){const cur=await gh('dados/indice.json');let ix={ficheiros:[]};if(cur)try{ix=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(cur.content.replace(/\s/g,'')),c=>c.charCodeAt(0))))}catch(e){}
+   const fs=[...new Set([...(ix.ficheiros||[]),...novos])];await gravarFich('dados/indice.json',{ficheiros:fs},'Previsão: lista de turmas');SITE_FICH=fs}
+  listaTurmas();$('gravMsg').textContent=`Gravado no site: ${lista.map(nomeT).join(', ')}. Fica visível para todos em 1 a 2 minutos.`}
+ catch(e){$('gravMsg').textContent='Não foi possível gravar: '+(e.message||'sem ligação')+'.'}
+ finally{btns.forEach(b=>b.disabled=false)}}
+$('gravar').onclick=()=>gravar([T()]);
+$('gravarAll').onclick=()=>gravar(S.turmas);
+$('chaveBtn').onclick=()=>{pendente=null;$('kIn').value='';$('dlgK').showModal()};
+$('kNao').onclick=()=>{pendente=null;$('dlgK').close()};
+$('kDel').onclick=()=>{try{localStorage.removeItem(TKEY)}catch(e){}$('dlgK').close();$('gravMsg').textContent='A chave foi apagada deste browser.'};
+$('kOk').onclick=()=>{const k=$('kIn').value.trim();if(!k){$('kIn').focus();return}try{localStorage.setItem(TKEY,k)}catch(e){}$('dlgK').close();const l=pendente;pendente=null;if(l)gravar(l);else $('gravMsg').textContent='Chave guardada neste browser.'};
+const nomeFich=t=>{if(t.ficheiro)return t.ficheiro;const c=cursoT(t),base=(slug(curtoT(t)).replace(/_/g,'')||'turma')+(c!==SEM?'-'+slug(c).split('_').filter(w=>w.length>2).map(w=>w[0].toUpperCase()).join(''):'');let f=base+'.json';if(S.turmas.some(o=>o!==t&&o.ficheiro===f)||SITE_FICH.includes(f))f=base+'-'+t.id+'.json';return f};
 $('pubAll').onclick=async()=>{const fs=[];for(const t of S.turmas){if(vazia(t))continue;const f=nomeFich(t);t.ficheiro=f;fs.push(f);descarregar({app:'previsao-ivs',versao:1,turmas:[t]},f);await new Promise(r=>setTimeout(r,350))}
  guardar();const ind=[...new Set([...SITE_FICH,...fs])];if(ind.length>SITE_FICH.length)descarregar({ficheiros:ind},'indice.json');
  $('impMsg').textContent=`Descarregados ${fs.length} ficheiros${ind.length>SITE_FICH.length?' e indice.json':''}. Carregue-os todos de uma vez na pasta dados do GitHub e faça "Commit changes".`};
