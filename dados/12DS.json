@@ -1,0 +1,87 @@
+{
+ "app": "previsao-ivs",
+ "versao": 1,
+ "turmas": [
+  {
+   "id": "desenvolvimento-de-software-12",
+   "nome": "12.º · Desenvolvimento de Software",
+   "ano": "12",
+   "anoLetivo": "2026/2027",
+   "ref": "2026-12-16",
+   "disciplinas": [
+    {
+     "id": "desenvolvimento-de-software-12-educacao-fisica",
+     "nome": "Educação Física",
+     "sumariadas": 0,
+     "total": 40,
+     "horas": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "inicio": ""
+    },
+    {
+     "id": "desenvolvimento-de-software-12-algoritmia-e-programacao",
+     "nome": "Algoritmia e Programação",
+     "sumariadas": 0,
+     "total": 45,
+     "horas": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "inicio": ""
+    },
+    {
+     "id": "desenvolvimento-de-software-12-sistemas-redes-e-infraestruturas",
+     "nome": "Sistemas, Redes e Infraestruturas",
+     "sumariadas": 0,
+     "total": 20,
+     "horas": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "inicio": ""
+    },
+    {
+     "id": "desenvolvimento-de-software-12-desenvolvimento-web",
+     "nome": "Desenvolvimento Web",
+     "sumariadas": 0,
+     "total": 70,
+     "horas": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "inicio": ""
+    },
+    {
+     "id": "desenvolvimento-de-software-12-projetos-e-desenvolvimento-de-software",
+     "nome": "Projetos e Desenvolvimento de Software",
+     "sumariadas": 0,
+     "total": 115,
+     "horas": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "inicio": ""
+    }
+   ],
+   "ficheiro": "12DS.json",
+   "atualizado": "2026-12-16T10:00:00Z"
+  }
+ ]
+}
