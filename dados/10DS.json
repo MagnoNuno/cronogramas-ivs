@@ -1,0 +1,73 @@
+{
+ "app": "previsao-ivs",
+ "versao": 1,
+ "turmas": [
+  {
+   "id": "desenvolvimento-de-software-10",
+   "nome": "10.º · Desenvolvimento de Software",
+   "ano": "10",
+   "anoLetivo": "2026/2027",
+   "ref": "2026-12-16",
+   "disciplinas": [
+    {
+     "id": "desenvolvimento-de-software-10-educacao-fisica",
+     "nome": "Educação Física",
+     "sumariadas": 0,
+     "total": 50,
+     "horas": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "inicio": ""
+    },
+    {
+     "id": "desenvolvimento-de-software-10-algoritmia-e-programacao",
+     "nome": "Algoritmia e Programação",
+     "sumariadas": 0,
+     "total": 185,
+     "horas": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "inicio": ""
+    },
+    {
+     "id": "desenvolvimento-de-software-10-sistemas-redes-e-infraestruturas",
+     "nome": "Sistemas, Redes e Infraestruturas",
+     "sumariadas": 0,
+     "total": 145,
+     "horas": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "inicio": ""
+    },
+    {
+     "id": "desenvolvimento-de-software-10-desenvolvimento-web",
+     "nome": "Desenvolvimento Web",
+     "sumariadas": 0,
+     "total": 45,
+     "horas": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "inicio": ""
+    }
+   ],
+   "ficheiro": "10DS.json",
+   "atualizado": "2026-12-16T10:00:00Z"
+  }
+ ]
+}

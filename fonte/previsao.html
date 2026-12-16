@@ -5,32 +5,50 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Previsão do fim das disciplinas · IVS</title>
 <meta name="claude:search" content="Previsão da data de fim de cada disciplina de uma turma a partir das horas já sumariadas, do total de horas e do horário semanal, com o calendário escolar, feriados e interrupções letivas. Mostra quando a turma acaba.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1220);--ink:light-dark(#14213d,#e6ebf2);--mut:light-dark(#5b6678,#a4afc0);--zone:light-dark(#f3f5f8,#141d2e);--line:light-dark(#d5dbe3,#2b3649);--co:#0b2447;--co2:light-dark(#0b2447,#9db8e0);--ac:light-dark(#0f8b8d,#3cc4c4);--err:light-dark(#b3141c,#ff8a8f);--warn:light-dark(#8a5a00,#f2c46b);--bar:light-dark(#0b2447,#9db8e0);--bar2:light-dark(#0f8b8d,#3cc4c4)}
+:root{color-scheme:light dark;
+ /* identidade do Portal do Professor · IVS (preto + dourado) */
+ --bg:light-dark(#f5f1e8,#151513);--zone:light-dark(#fff,#1d1c19);--card2:light-dark(#faf7f0,#22211e);--ink:light-dark(#1d1d1b,#ece6d8);--mut:light-dark(#5f5d56,#a49d8d);--line:light-dark(#d8d4ca,#3a3833);
+ --char:#1d1d1b;--gold:#a08a54;--gold-b:#c9b47c;--gold-d:light-dark(#6b5d3c,#c9b47c);--gold-l:light-dark(#f1ead9,#2c281f);--bg2:light-dark(#ece5d6,#22211e);
+ --co2:var(--ink);--ac:var(--gold-d);--err:light-dark(#a1261c,#f09a90);--warn:light-dark(#8a5200,#e6b86a);--bar:light-dark(#1d1d1b,#ece6d8);--bar2:var(--gold);--focus:#d9a400;
+ --serif:Georgia,"Times New Roman",serif;--sans:"Segoe UI",system-ui,-apple-system,Roboto,Arial,sans-serif}
 html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0}
-header{background:var(--co);color:#fff;border-bottom:4px solid #0f8b8d}
-header div{max-width:1240px;margin:auto;padding:18px 20px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
-header h1{font-size:clamp(26px,3.6vw,38px);line-height:1.05}
-header p{margin:0;opacity:.9;font-size:15px}
-header a.nav{color:#fff;font-size:15px;font-weight:600;text-underline-offset:3px;flex-basis:100%;text-align:right}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 var(--sans);overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{font-family:var(--serif);font-weight:400;margin:0}
+a{color:var(--gold-d);text-underline-offset:.18em}
+header{background:var(--char);color:#fff;border-bottom:3px solid var(--gold)}
+header>div{max-width:1240px;margin:auto;padding:12px 20px;display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center}
+header .logo{height:44px;width:auto;display:block}
+header .brand{padding-left:18px;border-left:1px solid rgba(255,255,255,.25)}
+header h1{font-size:clamp(22px,3vw,30px);line-height:1.1}
+header p{margin:2px 0 0;color:#cfc8b8;font-size:14px}
+header a.nav{color:var(--gold-b);font-size:15px;margin-left:auto;white-space:nowrap}
+header a.nav:hover{color:#fff}
 main{max-width:1240px;margin:auto;padding:20px}
-section{background:var(--zone);border-radius:6px;padding:16px;margin-bottom:16px;border-top:3px solid var(--co2)}
-section h2{font-size:18px;margin-bottom:10px;color:var(--co2)}
-label{display:block;font-size:14px;color:var(--mut);font-weight:500}
-input,select{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;width:100%;min-height:44px;margin-top:3px}
+section{background:var(--zone);border:1px solid var(--line);border-top:3px solid var(--gold);padding:18px 20px 20px;margin-bottom:16px}
+section h2{font-size:22px;margin-bottom:10px;color:var(--ink)}
+label{display:block;font-size:14px;color:var(--mut);font-weight:600}
+input,select{font:16px var(--sans);color:var(--ink);background:var(--zone);border:1px solid var(--line);border-bottom:2px solid var(--mut);border-radius:2px;padding:8px 10px;width:100%;min-height:44px;margin-top:3px}
 input[type=number]{text-align:center;font-variant-numeric:tabular-nums}
-input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--co2);outline-offset:1px}
-button,.btn{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--co2);background:transparent;color:var(--co2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
-button.main{background:var(--co);color:#fff;border-color:var(--co)}
-button.ghost{border-color:var(--line);color:var(--mut)}
+input:focus-visible,select:focus-visible,button:focus-visible,a:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+button,.btn{font:600 15px var(--sans);min-height:44px;padding:0 16px;border-radius:0;border:0;border-bottom:2px solid var(--line);background:var(--bg2);color:var(--ink);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px;text-decoration:none}
+button:hover,.btn:hover{background:var(--gold-l)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.main{background:light-dark(#1d1d1b,#c9b47c);color:light-dark(#fff,#1d1d1b);border-bottom-color:light-dark(#000,#6b5d3c)}
+button.main:hover{background:light-dark(#3b3a36,#d8c592)}
+button.perigo{color:var(--err)}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .bar-top{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
-.bar-top label{flex:1 1 220px}
+.turmas{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px}
+.tc{all:unset;box-sizing:border-box;cursor:pointer;background:var(--card2);border:1px solid var(--line);border-top:3px solid var(--line);padding:10px 12px;display:flex;flex-direction:column;gap:2px;font-size:14px;color:var(--mut)}
+.tc b{font:400 18px var(--serif);color:var(--ink)}
+.tc .f{font-size:15px;color:var(--ink)}.tc .f strong{color:var(--ac)}
+.tc:hover{border-top-color:var(--gold)}
+.tc[aria-current=true]{background:var(--zone);border-color:var(--ink);border-top-color:var(--gold);box-shadow:0 0 0 1px var(--ink)}
+.tc:focus-visible{outline:3px solid var(--co2);outline-offset:1px}
+.tc .tag{margin:4px 0 0;align-self:flex-start}
 .bar-top .acts{display:flex;flex-wrap:wrap;gap:8px}
 .g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
 .hint{font-size:14px;color:var(--mut);margin:6px 0 0}
@@ -38,9 +56,9 @@ button.ghost{border-color:var(--line);color:var(--mut)}
 .row-ref button{flex:none}
 /* resumo */
 .kpi{display:flex;flex-wrap:wrap;gap:10px 36px;margin:4px 0 12px}
-.kpi b{display:block;font:600 32px/1.1 "Space Grotesk",sans-serif;color:var(--ac);font-variant-numeric:tabular-nums}
+.kpi b{display:block;font:400 30px/1.2 var(--serif);color:var(--ac);font-variant-numeric:tabular-nums}
 .kpi span{font-size:14px;color:var(--mut)}
-.msg{padding:10px 12px;border-left:4px solid var(--warn);background:var(--bg);color:var(--warn);margin:0 0 12px;font-weight:500}
+.msg{padding:10px 12px;border-left:4px solid var(--warn);background:var(--card2);color:var(--warn);margin:0 0 12px;font-weight:500}
 .msg.err{border-color:var(--err);color:var(--err)}
 .msg:empty{display:none}
 table.res{border-collapse:collapse;width:100%;font-size:15px}
@@ -48,8 +66,8 @@ table.res th,table.res td{text-align:left;padding:7px 8px;border-bottom:1px soli
 table.res th{font-size:13px;color:var(--mut);font-weight:600}
 table.res td.n,table.res th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
 table.res tr.last td{font-weight:600}
-.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:3px;border:1px solid currentColor;margin-left:6px;white-space:nowrap}
-.tag.ok{color:var(--ac)}.tag.w{color:var(--warn)}.tag.e{color:var(--err)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 7px;border-radius:2px;margin-left:6px;white-space:nowrap}
+.tag.ok{background:light-dark(#e2efe7,#1f3328);color:light-dark(#2f6f4e,#8fd0ab)}.tag.w{background:light-dark(#fbf0dc,#3a2d14);color:var(--warn)}.tag.e{background:light-dark(#f7e4e2,#3a1d20);color:var(--err)}
 .scroll{overflow-x:auto}
 /* linha do tempo */
 .tl{margin-top:14px}
@@ -68,29 +86,35 @@ table.res tr.last td{font-weight:600}
 .tl-leg i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:0}
 /* disciplinas */
 .discs{display:grid;gap:12px}
-.disc{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--co2);border-radius:4px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px 18px}
+.disc{background:var(--card2);border:1px solid var(--line);border-left:3px solid var(--gold);padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px 18px}
 @media(max-width:760px){.disc{grid-template-columns:minmax(0,1fr)}}
 .disc .top{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:end}
 .disc .top button{padding:0}
 .disc .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;align-items:end}
 .disc .days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.1fr);gap:6px;margin-top:8px}
 .disc .days output{display:flex;flex-direction:column;justify-content:end;font-size:14px;color:var(--mut);font-weight:500}
-.disc .days output b{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:3px;font:600 16px Inter,sans-serif;color:var(--ink);border:1px dashed var(--line);border-radius:4px}
+.disc .days output b{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:3px;font:600 16px var(--sans);color:var(--ink);border:1px dashed var(--line);border-radius:4px}
 .disc .out{border-left:1px solid var(--line);padding-left:16px;display:flex;flex-direction:column;justify-content:center}
 @media(max-width:760px){.disc .out{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}}
-.disc .out .d{font:600 28px/1.15 "Space Grotesk",sans-serif;color:var(--ac);font-variant-numeric:tabular-nums}
+.disc .out .d{font:400 28px/1.2 var(--serif);color:var(--ac);font-variant-numeric:tabular-nums}
 .disc .out .s{font-size:14px;color:var(--mut)}
 .disc .out .s+.s{margin-top:2px}
 .disc .out.w .d{color:var(--warn)}.disc .out.e .d{color:var(--err)}
 .prog{height:6px;background:var(--line);border-radius:3px;margin:8px 0 6px;overflow:hidden}
-.prog i{display:block;height:100%;background:var(--ac)}
+.prog i{display:block;height:100%;background:var(--gold)}
 details.mais summary{cursor:pointer;font-size:14px;color:var(--mut);margin-top:8px}
 .addrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
-footer{max-width:1240px;margin:auto;padding:0 20px 28px;font-size:14px;color:var(--mut)}
-.sig{background:var(--co);color:#fff;text-align:center;padding:14px 20px;font:500 15px Inter,sans-serif;letter-spacing:.02em}
-#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--co);color:#fff;padding:10px 16px;border-radius:4px;font-size:15px;display:flex;gap:14px;align-items:center;box-shadow:0 4px 18px #0004;z-index:5}
-#toast button{color:#fff;border-color:#fff;min-height:34px}
-@media(max-width:600px){table.res th:nth-child(2),table.res td:nth-child(2),table.res th:nth-child(3),table.res td:nth-child(3){display:none}table.res{font-size:14px}table.res th,table.res td{padding:6px 4px}main{padding:12px}section{padding:12px 10px}.disc{padding:10px}.tl-row{grid-template-columns:90px minmax(0,1fr)}}
+#foot{max-width:1240px;margin:auto;padding:0 20px 28px;font-size:14px;color:var(--mut)}
+.rodape{background:var(--char);color:#cfc8b8;border-top:3px solid var(--gold);margin-top:24px}
+.rodape>div{max-width:1240px;margin:auto;padding:18px 20px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
+.rodape img{height:30px;opacity:.9;vertical-align:middle;margin-right:12px}
+.rodape b{color:var(--gold-b);font-weight:600}
+dialog{border:1px solid var(--line);border-top:3px solid var(--gold);background:var(--zone);color:var(--ink);max-width:480px;padding:20px}
+dialog::backdrop{background:#0008}
+dialog h2{font-size:22px;margin-bottom:8px}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--char);border-top:2px solid var(--gold);color:#fff;padding:10px 16px;border-radius:4px;font-size:15px;display:flex;gap:14px;align-items:center;box-shadow:0 4px 18px #0004;z-index:5}
+#toast button{background:transparent;color:var(--gold-b);border:1px solid var(--gold-b);min-height:34px}
+@media(max-width:600px){header .brand{border:0;padding:0;flex-basis:100%}header .logo{height:38px}table.res th:nth-child(2),table.res td:nth-child(2),table.res th:nth-child(3),table.res td:nth-child(3){display:none}table.res{font-size:14px}table.res th,table.res td{padding:6px 4px}main{padding:12px}section{padding:12px 10px}.disc{padding:10px}.tl-row{grid-template-columns:90px minmax(0,1fr)}}
 @media print{
  header a.nav,.noprint,#toast,details.mais,.disc .top button,.addrow{display:none!important}
  body{font-size:12px;background:#fff;color:#000}
@@ -101,11 +125,13 @@ footer{max-width:1240px;margin:auto;padding:0 20px 28px;font-size:14px;color:var
 </style>
 </head>
 <body>
-<header><div><h1>Previsão do fim das disciplinas</h1><p>Quando acaba cada disciplina e quando acaba a turma · os dados ficam neste computador</p><a class="nav" href="./">← Cronogramas IVS</a></div></header>
+<header><div><img src="assets/logo-ivs-claro.png" alt="Instituto Vaz Serra" class="logo"><div class="brand"><h1>Previsão do fim das disciplinas</h1><p>Quando acaba cada disciplina e quando acaba a turma</p></div><a class="nav" href="./">← Cronogramas IVS</a></div></header>
 <main>
  <section class="noprint">
-  <div class="bar-top">
-   <label>Turma<select id="turmaSel"></select></label>
+  <h2>Turmas</h2>
+  <div class="turmas" id="turmas" role="list"></div>
+  <p class="hint" id="siteMsg"></p>
+  <div class="bar-top" style="margin-top:10px">
    <div class="acts">
     <button type="button" id="novaT">+ Nova turma</button>
     <button type="button" id="dupT" class="ghost">Duplicar</button>
@@ -153,13 +179,35 @@ footer{max-width:1240px;margin:auto;padding:0 20px 28px;font-size:14px;color:var
    <button type="button" id="expAll">Exportar todas as turmas</button>
    <button type="button" id="imp">Importar ficheiro…</button>
    <button type="button" id="prt" class="ghost">Imprimir / PDF</button>
+  </div>
+  <h3 style="font-size:16px;margin:16px 0 4px">Gravar no site</h3>
+  <p class="hint" style="margin:0 0 10px">Para esta turma abrir já preenchida em qualquer computador: descarregue o ficheiro e carregue-o na pasta <b>dados</b> do repositório no GitHub. Se já existir, o GitHub substitui-o.</p>
+  <div class="addrow" style="margin-top:0">
+   <button type="button" id="pub" class="main">Descarregar esta turma para o site</button>
+   <button type="button" id="pubAll">Descarregar todas</button>
+   <a class="btn" id="pubLink" href="https://github.com/MagnoNuno/cronogramas-ivs/upload/main/dados" target="_blank" rel="noopener">Abrir a pasta dados no GitHub ↗</a>
    <input type="file" id="impF" accept=".json,application/json" hidden>
   </div>
   <p class="hint" id="impMsg"></p>
  </section>
+
+ <section class="noprint">
+  <h2>4. Novo ano letivo</h2>
+  <p class="hint" style="margin:0 0 10px">Põe a zero as horas sumariadas e a data dos sumários, e tira as datas de primeira aula. Os nomes das disciplinas, os totais de horas e os horários ficam como estão.</p>
+  <button type="button" id="reset" class="perigo">Limpar sumários…</button>
+ </section>
 </main>
-<footer id="foot"></footer>
-<div class="sig">Invyra Chron - Nuno Magno</div>
+<dialog id="dlg" aria-labelledby="dlgT">
+ <h2 id="dlgT">Limpar sumários?</h2>
+ <p>As horas sumariadas voltam a 0 e a contagem passa a começar no início do ano letivo <b id="dlgAL"></b>. Nomes, totais e horários mantêm-se. Pode anular logo a seguir.</p>
+ <div class="addrow">
+  <button type="button" id="rAll" class="main">Limpar todas as turmas</button>
+  <button type="button" id="rUma">Só esta turma</button>
+  <button type="button" id="rNao" class="ghost">Cancelar</button>
+ </div>
+</dialog>
+<p id="foot"></p>
+<footer class="rodape"><div><div><img src="assets/logo-ivs-claro.png" alt="">Previsão do fim das disciplinas · Instituto Vaz Serra</div><div>Criado por <b>Invyra Chron</b> — Nuno Magno</div></div></footer>
 <div id="toast" hidden><span id="toastTxt"></span><button type="button" id="toastBtn">Anular</button></div>
 <script>
 /*__CALENDARIO__*/
@@ -234,6 +282,12 @@ try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!S||!Array.isArray(S.turmas)||!S.turmas.length){const t=novaTurma();S={versao:1,atual:t.id,turmas:[t]}}
 const T=()=>S.turmas.find(t=>t.id===S.atual)||S.turmas[0];
 const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const agora=()=>new Date().toISOString();
+const mexeu=(t=T())=>{t.atualizado=agora();guardar()};
+if(!S.site)S.site={};      /* id da turma -> {ficheiro, atualizado} da versão publicada no site */
+if(!S.ocultas)S.ocultas=[]; /* turmas do site que se apagaram neste computador */
+const vazia=t=>!t.nome&&!t.disciplinas.some(d=>d.nome||d.total);
+function estadoT(t){const v=S.site[t.id];if(!v)return['só neste computador','w'];if(!t.atualizado||t.atualizado>v.atualizado)return['alterada, por publicar','w'];return['igual ao site','ok']}
 
 /* ---------- interface ---------- */
 const $=id=>document.getElementById(id);
@@ -243,7 +297,15 @@ const nomeD=(d,i)=>d.nome.trim()||'Disciplina '+(i+1);
 const hh=n=>(Math.round(n*10)/10).toLocaleString('pt-PT')+' h';
 $('tAL').innerHTML=Object.keys(CALENDARIOS).map(k=>`<option>${k}</option>`).join('');
 
-function listaTurmas(){$('turmaSel').innerHTML=S.turmas.map(t=>`<option value="${t.id}">${esc(nomeT(t))}</option>`).join('');$('turmaSel').value=T().id;$('apagaT').disabled=S.turmas.length<2&&!T().disciplinas.some(d=>d.nome||d.total)}
+function resumoT(t){const rs=t.disciplinas.map(d=>prever(t,d));
+ const sum=rs.reduce((a,r)=>a+r.sum,0),tot=rs.reduce((a,r)=>a+r.total,0);
+ const ok=rs.filter(r=>r.estado==='ok'),cab=rs.some(r=>r.estado==='naoCabe');
+ const fim=cab?'<strong style="color:var(--err)">não cabe</strong>':ok.length?'<strong>'+dmy(Math.max(...ok.map(r=>r.fim)))+'</strong>':rs.length&&rs.every(r=>r.estado==='concluida')?'<strong>concluída</strong>':'por preencher';
+ return{sum,tot,fim}}
+function listaTurmas(){const a=T();
+ $('turmas').innerHTML=S.turmas.map(t=>{const r=resumoT(t),[e,c]=estadoT(t);
+  return`<button type="button" class="tc" role="listitem" data-t="${esc(t.id)}" aria-current="${t===a}"><b>${esc(nomeT(t))}</b><span>${t.ref?`Até ${dmy(D(t.ref))} foram sumariadas ${hh(r.sum)} de ${hh(r.tot)}`:`Sem sumários registados · ${hh(r.tot)}`}</span><span class="f">Fim previsto: ${r.fim}</span><span class="tag ${c}">${e}</span></button>`}).join('');
+ $('apagaT').disabled=S.turmas.length<2&&vazia(a)}
 
 function cartao(d,i){
  const el=document.createElement('div');el.className='disc';el.dataset.id=d.id;
@@ -294,7 +356,8 @@ function atualizaCartao(el,d,r){
  const[cls,big,...linhas]=saida(r,r.c);
  const pct=r.total?Math.min(100,Math.max(0,r.sum/r.total*100)):0;
  const o=el.querySelector('.out');o.className='out'+(cls?' '+cls:'');
- o.innerHTML=`<span class="s">Fim previsto</span><span class="d">${big}</span>`+(r.total?`<div class="prog" title="${Math.round(pct)}% sumariado"><i style="width:${pct}%"></i></div>`:'')+linhas.map(l=>`<span class="s">${esc(l)}</span>`).join('');
+ const ref=T().ref;
+ o.innerHTML=(r.total?`<span class="s" style="color:var(--ink)">${ref?`Até ${dmy(D(ref))} foram sumariadas ${hh(r.sum)}`:'Sem sumários registados'}</span>`:'')+`<span class="s">Fim previsto</span><span class="d">${big}</span>`+(r.total?`<div class="prog" title="${Math.round(pct)}% sumariado"><i style="width:${pct}%"></i></div>`:'')+linhas.map(l=>`<span class="s">${esc(l)}</span>`).join('');
 }
 
 function resumo(){
@@ -366,24 +429,24 @@ document.addEventListener('input',e=>{const el=e.target,t=T();
  else{const card=el.closest('.disc');if(!card)return;const d=t.disciplinas.find(x=>x.id===card.dataset.id);if(!d)return;
   if(el.dataset.k){d[el.dataset.k]=el.type==='number'?(el.value===''?'':Math.max(0,+el.value)):el.value}
   else if(el.dataset.h!=null)d.horas[+el.dataset.h]=Math.max(0,+el.value||0);}
- guardar();resumo();});
-document.addEventListener('change',e=>{if(['tAno','tAL'].includes(e.target.id)){T()[e.target.id==='tAno'?'ano':'anoLetivo']=e.target.value;guardar();resumo()}});
+ mexeu();resumo();});
+document.addEventListener('change',e=>{if(['tAno','tAL'].includes(e.target.id)){T()[e.target.id==='tAno'?'ano':'anoLetivo']=e.target.value;mexeu();resumo()}});
 
 let desfazer=null,tTimer=null;
 function toast(txt,fn){$('toastTxt').textContent=txt;desfazer=fn;$('toastBtn').hidden=!fn;$('toast').hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>{$('toast').hidden=true;desfazer=null},7000)}
 $('toastBtn').onclick=()=>{if(desfazer)desfazer();$('toast').hidden=true;desfazer=null};
 
 $('discs').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const t=T(),id=b.closest('.disc').dataset.id;
- const i=t.disciplinas.findIndex(x=>x.id===id);const[d]=t.disciplinas.splice(i,1);guardar();desenhaDiscs();resumo();
- toast(`Removida: ${nomeD(d,i)}`,()=>{t.disciplinas.splice(i,0,d);guardar();desenhaDiscs();resumo()});});
-$('addD').onclick=()=>{const t=T();t.disciplinas.push(novaDisc());guardar();desenhaDiscs();resumo();$('discs').lastChild.querySelector('[data-k=nome]').focus()};
-$('hoje').onclick=()=>{$('tRef').value=hoje();T().ref=hoje();guardar();resumo()};
+ const i=t.disciplinas.findIndex(x=>x.id===id);const[d]=t.disciplinas.splice(i,1);mexeu(t);desenhaDiscs();resumo();
+ toast(`Removida: ${nomeD(d,i)}`,()=>{t.disciplinas.splice(i,0,d);mexeu(t);desenhaDiscs();resumo()});});
+$('addD').onclick=()=>{const t=T();t.disciplinas.push(novaDisc());mexeu(t);desenhaDiscs();resumo();$('discs').lastChild.querySelector('[data-k=nome]').focus()};
+$('hoje').onclick=()=>{$('tRef').value=hoje();T().ref=hoje();mexeu();resumo()};
 
-$('turmaSel').onchange=()=>{S.atual=$('turmaSel').value;guardar();carregaTurma()};
-$('novaT').onclick=()=>{const t=novaTurma({anoLetivo:T().anoLetivo});S.turmas.push(t);S.atual=t.id;guardar();carregaTurma();$('tNome').focus()};
-$('dupT').onclick=()=>{const o=T(),t=JSON.parse(JSON.stringify(o));t.id=uid();t.nome=(o.nome||'Turma')+' (cópia)';t.disciplinas.forEach(d=>d.id=uid());S.turmas.push(t);S.atual=t.id;guardar();carregaTurma();$('tNome').focus();$('tNome').select()};
-$('apagaT').onclick=()=>{const o=T(),i=S.turmas.indexOf(o);S.turmas.splice(i,1);if(!S.turmas.length)S.turmas.push(novaTurma());S.atual=S.turmas[Math.max(0,i-1)].id;guardar();carregaTurma();
- toast(`Apagada: ${nomeT(o)}`,()=>{if(S.turmas.length===1&&!S.turmas[0].nome&&!S.turmas[0].disciplinas.some(d=>d.nome||d.total))S.turmas.length=0;S.turmas.splice(i,0,o);S.atual=o.id;guardar();carregaTurma()})};
+$('turmas').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(!b)return;S.atual=b.dataset.t;guardar();carregaTurma()});
+$('novaT').onclick=()=>{const t=novaTurma({anoLetivo:T().anoLetivo});t.atualizado=agora();S.turmas.push(t);S.atual=t.id;guardar();carregaTurma();$('tNome').focus()};
+$('dupT').onclick=()=>{const o=T(),t=JSON.parse(JSON.stringify(o));t.id=uid();t.nome=(o.nome||'Turma')+' (cópia)';t.disciplinas.forEach(d=>d.id=uid());delete t.ficheiro;t.atualizado=agora();S.turmas.push(t);S.atual=t.id;guardar();carregaTurma();$('tNome').focus();$('tNome').select()};
+$('apagaT').onclick=()=>{const o=T(),i=S.turmas.indexOf(o);S.turmas.splice(i,1);if(S.site[o.id])S.ocultas.push(o.id);if(!S.turmas.length)S.turmas.push(novaTurma());S.atual=S.turmas[Math.max(0,i-1)].id;guardar();carregaTurma();
+ toast(`Apagada: ${nomeT(o)}`,()=>{if(S.turmas.length===1&&!S.turmas[0].nome&&!S.turmas[0].disciplinas.some(d=>d.nome||d.total))S.turmas.length=0;S.ocultas=S.ocultas.filter(x=>x!==o.id);S.turmas.splice(i,0,o);S.atual=o.id;guardar();carregaTurma()})};
 
 /* do Cronogramas (mesmo site): trazer a disciplina que lá está */
 let cr=null;try{cr=JSON.parse(localStorage.getItem('ivs-crono'))}catch(e){}
@@ -392,7 +455,7 @@ if(cr&&cr.disciplina&&cr.horas&&cr.horas.some(h=>h>0)){const b=$('doCrono');b.hi
   const vazia=t.disciplinas.length===1&&!t.disciplinas[0].nome&&!t.disciplinas[0].total;
   const d=novaDisc({nome:cr.disciplina,total:tot,horas:cr.horas.slice(0,5).map(h=>+h||0),sumariadas:0});
   if(vazia){t.disciplinas=[d];if(!t.nome&&cr.ano&&cr.turma)t.nome=cr.ano+'.º '+cr.turma;if(cr.ano)t.ano=String(cr.ano)}else t.disciplinas.push(d);
-  guardar();carregaTurma()}}
+  mexeu(t);carregaTurma()}}
 
 /* exportar / importar */
 function descarregar(obj,nome){const blob=new Blob([JSON.stringify(obj,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
@@ -401,9 +464,28 @@ $('expT').onclick=()=>{const t=T();descarregar({app:'previsao-ivs',versao:1,turm
 $('expAll').onclick=()=>descarregar({app:'previsao-ivs',versao:1,turmas:S.turmas},`Previsao_todas_as_turmas_${hoje()}.json`);
 $('imp').onclick=()=>$('impF').click();
 $('prt').onclick=()=>window.print();
+/* novo ano letivo */
+$('reset').onclick=()=>{$('dlgAL').textContent=AL0;$('dlg').showModal()};
+$('rNao').onclick=()=>$('dlg').close();
+function limpar(lista){const antes=JSON.parse(JSON.stringify(S));
+ for(const t of lista){t.ref='';t.anoLetivo=AL0;t.disciplinas.forEach(d=>{d.sumariadas='';d.inicio=''});t.atualizado=agora()}
+ guardar();$('dlg').close();carregaTurma();
+ toast(lista.length>1?`Sumários limpos em ${lista.length} turmas.`:`Sumários limpos: ${nomeT(lista[0])}.`,()=>{S=antes;guardar();carregaTurma()})}
+$('rAll').onclick=()=>limpar(S.turmas);
+$('rUma').onclick=()=>limpar([T()]);
+const nomeFich=t=>t.ficheiro||(slug(nomeT(t)).replace(/_/g,'')||'turma')+'.json';
+$('pubAll').onclick=async()=>{const fs=[];for(const t of S.turmas){if(vazia(t))continue;const f=nomeFich(t);t.ficheiro=f;fs.push(f);descarregar({app:'previsao-ivs',versao:1,turmas:[t]},f);await new Promise(r=>setTimeout(r,350))}
+ guardar();const ind=[...new Set([...SITE_FICH,...fs])];if(ind.length>SITE_FICH.length)descarregar({ficheiros:ind},'indice.json');
+ $('impMsg').textContent=`Descarregados ${fs.length} ficheiros${ind.length>SITE_FICH.length?' e indice.json':''}. Carregue-os todos de uma vez na pasta dados do GitHub e faça "Commit changes".`};
+$('pub').onclick=()=>{const t=T();const f=nomeFich(t);t.ficheiro=f;guardar();
+ const {...c}=t;descarregar({app:'previsao-ivs',versao:1,turmas:[c]},f);
+ const novo=!SITE_FICH.includes(f);
+ if(novo)setTimeout(()=>descarregar({ficheiros:[...SITE_FICH,f]},'indice.json'),400);
+ $('impMsg').textContent=`Descarregado ${f}${novo?' e indice.json (esta turma ainda não está no site)':''}. Carregue ${novo?'os dois ficheiros':'o ficheiro'} na pasta dados do GitHub e faça "Commit changes". Em 1 a 2 minutos fica no site.`};
 function limpaTurma(t){
  const num=v=>v===''||v==null?'':Math.max(0,+v||0);
- return{id:String(t.id||uid()),nome:String(t.nome||''),ano:['10','11','12'].includes(String(t.ano))?String(t.ano):'10',anoLetivo:String(t.anoLetivo||AL0),ref:/^\d{4}-\d\d-\d\d$/.test(t.ref||'')?t.ref:hoje(),
+ return{id:String(t.id||uid()),nome:String(t.nome||''),ano:['10','11','12'].includes(String(t.ano))?String(t.ano):'10',anoLetivo:String(t.anoLetivo||AL0),ref:/^\d{4}-\d\d-\d\d$/.test(t.ref||'')?t.ref:'',
+  ficheiro:/^[A-Za-z0-9_-]+\.json$/.test(t.ficheiro||'')?t.ficheiro:undefined,atualizado:typeof t.atualizado==='string'?t.atualizado:undefined,
   disciplinas:(Array.isArray(t.disciplinas)?t.disciplinas:[]).map(d=>({id:String(d.id||uid()),nome:String(d.nome||''),sumariadas:num(d.sumariadas),total:num(d.total),
    horas:[0,1,2,3,4].map(k=>Math.max(0,+(d.horas||[])[k]||0)),inicio:/^\d{4}-\d\d-\d\d$/.test(d.inicio||'')?d.inicio:''}))}}
 $('impF').onchange=async()=>{const f=$('impF').files[0];$('impF').value='';if(!f)return;
@@ -412,15 +494,35 @@ $('impF').onchange=async()=>{const f=$('impF').files[0];$('impF').value='';if(!f
   const antes=JSON.parse(JSON.stringify(S));let novas=0,subst=0;
   // uma turma vazia por defeito dá lugar ao que se importa
   if(S.turmas.length===1&&!S.turmas[0].nome&&!S.turmas[0].disciplinas.some(d=>d.nome||d.total))S.turmas=[];
-  for(const t of lista){const k=S.turmas.findIndex(x=>x.id===t.id);if(k>=0){S.turmas[k]=t;subst++}else{S.turmas.push(t);novas++}}
+  for(const t of lista){S.ocultas=S.ocultas.filter(x=>x!==t.id);if(!t.atualizado)t.atualizado=agora();const k=S.turmas.findIndex(x=>x.id===t.id);if(k>=0){S.turmas[k]=t;subst++}else{S.turmas.push(t);novas++}}
   S.atual=lista[0].id;guardar();carregaTurma();
   $('impMsg').textContent=`Importado: ${[novas&&`${novas} turma${novas>1?'s':''} nova${novas>1?'s':''}`,subst&&`${subst} atualizada${subst>1?'s':''}`].filter(Boolean).join(', ')}.`;
   toast('Ficheiro importado.',()=>{S=antes;guardar();carregaTurma();$('impMsg').textContent='Importação anulada.'});
  }catch(e){$('impMsg').textContent='Não foi possível importar: '+(e.message||'ficheiro inválido')+'.'}};
 
 $('foot').textContent='Calendário escolar: '+Object.entries(CALENDARIOS).map(([k,v])=>k+' ('+v.fonte+')').join(', ')+'. Conta as aulas de segunda a sexta sem feriados nacionais, feriado municipal da Sertã (24 de junho), Natal, Carnaval e Páscoa.';
+/* turmas gravadas no site (pasta dados/) */
+const igual=(a,b)=>{const k=t=>JSON.stringify([t.nome,t.ano,t.anoLetivo,t.ref,t.disciplinas.map(d=>[d.id,d.nome,+d.sumariadas||0,+d.total||0,d.horas,d.inicio||''])]);return k(a)===k(b)};
+let SITE_FICH=[];
+async function doSite(){
+ try{const ix=await (await fetch('dados/indice.json',{cache:'no-cache'})).json();SITE_FICH=(ix.ficheiros||[]).filter(f=>/^[A-Za-z0-9_-]+\.json$/.test(f));}catch(e){return}
+ const lidas=await Promise.all(SITE_FICH.map(f=>fetch('dados/'+f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(o=>(o&&o.turmas||[]).map(t=>({...limpaTurma(t),ficheiro:f}))).catch(()=>[])));
+ const site=lidas.flat();if(!site.length)return;
+ if(S.turmas.length===1&&vazia(S.turmas[0])&&!S.site[S.turmas[0].id])S.turmas=[];
+ let novas=0,atual=0;
+ for(const st of site){if(!st.atualizado)st.atualizado='2000-01-01T00:00:00Z';
+  S.site[st.id]={ficheiro:st.ficheiro,atualizado:st.atualizado};
+  if(S.ocultas.includes(st.id))continue;
+  const k=S.turmas.findIndex(x=>x.id===st.id);
+  if(k<0){S.turmas.push(st);novas++}
+  else{const lt=S.turmas[k];if((lt.atualizado&&lt.atualizado<=st.atualizado)||igual(lt,st)){S.turmas[k]=st;atual++}else lt.ficheiro=st.ficheiro}}
+ if(!S.turmas.length)S.turmas.push(novaTurma());
+ if(!S.turmas.some(t=>t.id===S.atual))S.atual=S.turmas[0].id;
+ guardar();carregaTurma();
+ $('siteMsg').textContent=`${site.length} turma${site.length>1?'s':''} gravada${site.length>1?'s':''} no site.`+(S.turmas.some(t=>estadoT(t)[0]!=='igual ao site')?' As marcadas «por publicar» têm alterações que só estão neste computador.':'');
+}
 window.PREV={prever,contexto,get S(){return S}};
-carregaTurma();
+carregaTurma();doSite();
 }
 </script>
 </body>

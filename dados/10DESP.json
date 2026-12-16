@@ -1,0 +1,101 @@
+{
+ "app": "previsao-ivs",
+ "versao": 1,
+ "turmas": [
+  {
+   "id": "tecnico-de-desporto-10",
+   "nome": "10.º · Técnico de Desporto",
+   "ano": "10",
+   "anoLetivo": "2026/2027",
+   "ref": "2026-12-16",
+   "disciplinas": [
+    {
+     "id": "tecnico-de-desporto-10-educacao-fisica",
+     "nome": "Educação Física",
+     "sumariadas": 0,
+     "total": 50,
+     "horas": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "inicio": ""
+    },
+    {
+     "id": "tecnico-de-desporto-10-desporto-introducao",
+     "nome": "Desporto Introdução",
+     "sumariadas": 0,
+     "total": 80,
+     "horas": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "inicio": ""
+    },
+    {
+     "id": "tecnico-de-desporto-10-estudo-do-movimento",
+     "nome": "Estudo do Movimento",
+     "sumariadas": 0,
+     "total": 110,
+     "horas": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "inicio": ""
+    },
+    {
+     "id": "tecnico-de-desporto-10-modalidades-desportivas-coletivas-e-individuais",
+     "nome": "Modalidades Desportivas Coletivas e Individuais",
+     "sumariadas": 0,
+     "total": 125,
+     "horas": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "inicio": ""
+    },
+    {
+     "id": "tecnico-de-desporto-10-atividades-de-ginasio",
+     "nome": "Atividades de Ginásio",
+     "sumariadas": 0,
+     "total": 75,
+     "horas": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "inicio": ""
+    },
+    {
+     "id": "tecnico-de-desporto-10-atividades-ao-ar-livre",
+     "nome": "Atividades ao Ar Livre",
+     "sumariadas": 0,
+     "total": 20,
+     "horas": [
+      0,
+      0,
+      0,
+      0,
+      0
+     ],
+     "inicio": ""
+    }
+   ],
+   "ficheiro": "10DESP.json",
+   "atualizado": "2026-12-16T10:00:00Z"
+  }
+ ]
+}
