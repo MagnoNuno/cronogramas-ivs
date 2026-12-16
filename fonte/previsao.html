@@ -190,11 +190,19 @@ dialog h2{font-size:22px;margin-bottom:8px}
    <button type="button" id="prt" class="ghost">Imprimir / PDF</button>
   </div>
   <h3 style="font-size:16px;margin:16px 0 4px">Gravar no site</h3>
-  <p class="hint" style="margin:0 0 10px">Para esta turma abrir já preenchida em qualquer computador: descarregue o ficheiro e carregue-o na pasta <b>dados</b> do repositório no GitHub. Se já existir, o GitHub substitui-o.</p>
+  <p class="hint" style="margin:0 0 10px">Grava a turma no site, para abrir já preenchida em qualquer computador e para os colegas. Pede início de sessão com a conta <b>@ivs.pt</b>. <span id="quem"></span></p>
   <div class="addrow" style="margin-top:0">
-   <button type="button" id="pub" class="main">Descarregar esta turma para o site</button>
+   <button type="button" id="gravar" class="main">Gravar esta turma no site</button>
+   <button type="button" id="gravarAll">Gravar todas</button>
+  </div>
+  <p class="hint" id="gravMsg" role="status"></p>
+  <details style="margin-top:6px"><summary class="hint" style="cursor:pointer">Descarregar o ficheiro (cópia ou pasta dados no GitHub)</summary>
+  <div class="addrow">
+   <button type="button" id="pub">Descarregar esta turma</button>
    <button type="button" id="pubAll">Descarregar todas</button>
    <a class="btn" id="pubLink" href="https://github.com/MagnoNuno/cronogramas-ivs/upload/main/dados" target="_blank" rel="noopener">Abrir a pasta dados no GitHub ↗</a>
+  </div></details>
+  <div>
    <input type="file" id="impF" accept=".json,application/json" hidden>
   </div>
   <p class="hint" id="impMsg"></p>
@@ -214,6 +222,12 @@ dialog h2{font-size:22px;margin-bottom:8px}
   <button type="button" id="rUma">Só esta turma</button>
   <button type="button" id="rNao" class="ghost">Cancelar</button>
  </div>
+</dialog>
+<dialog id="dlgK" aria-labelledby="dlgKT">
+ <h2 id="dlgKT">Entrar com a conta do IVS</h2>
+ <p class="hint" style="margin:0 0 12px">Para gravar no site, entre com a sua conta <b>@ivs.pt</b>. Só é pedido uma vez por sessão.</p>
+ <div id="gBtn" style="min-height:44px"></div>
+ <div class="addrow"><button type="button" id="kNao" class="ghost">Cancelar</button></div>
 </dialog>
 <p id="foot"></p>
 <footer class="rodape"><div><div><img src="assets/logo-ivs-claro.png" alt="">Previsão do fim das disciplinas · Instituto Vaz Serra</div><div>Criado por <b>Invyra Chron</b> — Nuno Magno</div></div></footer>
@@ -297,7 +311,7 @@ if(!S.site)S.site={};      /* id da turma -> {ficheiro, atualizado} da versão p
 S.vista=null;     /* abre sempre na lista de cursos */
 if(!S.ocultas)S.ocultas=[]; /* turmas do site que se apagaram neste computador */
 const vazia=t=>!t.nome&&!t.disciplinas.some(d=>d.nome||d.total);
-function estadoT(t){const v=S.site[t.id];if(!v)return['só neste computador','w'];if(!t.atualizado||t.atualizado>v.atualizado)return['alterada, por publicar','w'];return['igual ao site','ok']}
+function estadoT(t){const v=S.site[t.id];if(!v)return['só neste computador','w'];if(!t.atualizado||t.atualizado>v.atualizado)return['alterada, por gravar','w'];return[v.por?'gravada por '+v.por.split('@')[0]:'igual ao site','ok']}
 
 /* ---------- interface ---------- */
 const $=id=>document.getElementById(id);
@@ -328,7 +342,7 @@ function listaTurmas(){const a=T(),vc=S.vista;
    const fins=ts.map(t=>{const rs=t.disciplinas.map(d=>prever(t,d));return rs.some(r=>r.estado==='naoCabe')?Infinity:Math.max(-Infinity,...rs.filter(r=>r.estado==='ok').map(r=>r.fim))});
    const mx=Math.max(...fins),pp=ts.filter(t=>estadoT(t)[1]==='w').length;
    const fim=mx===Infinity?'<strong style="color:var(--err)">não cabe</strong>':mx>-Infinity?'<strong>'+dmy(mx)+'</strong>':'por preencher';
-   return`<button type="button" class="tc curso" role="listitem" data-c="${esc(c)}" aria-current="${cursoT(a)===c}"><b>${esc(c)}</b><span>${ts.length} turma${ts.length>1?'s':''}: ${esc(ts.map(curtoT).join(', '))}</span><span class="f">Fim mais tardio: ${fim}</span>${pp?`<span class="tag w">${pp} por publicar</span>`:'<span class="tag ok">igual ao site</span>'}</button>`}).join('');
+   return`<button type="button" class="tc curso" role="listitem" data-c="${esc(c)}" aria-current="${cursoT(a)===c}"><b>${esc(c)}</b><span>${ts.length} turma${ts.length>1?'s':''}: ${esc(ts.map(curtoT).join(', '))}</span><span class="f">Fim mais tardio: ${fim}</span>${pp?`<span class="tag w">${pp} por gravar</span>`:'<span class="tag ok">igual ao site</span>'}</button>`}).join('');
   return}
  $('turmas').innerHTML=S.turmas.filter(t=>cursoT(t)===S.vista).sort(ordAno).map(t=>{const r=resumoT(t),[e,c]=estadoT(t);
   return`<button type="button" class="tc" role="listitem" data-t="${esc(t.id)}" aria-current="${t===a}"><b>${esc(curtoT(t))}</b><span>${t.ref?`Até ${dmy(D(t.ref))} foram sumariadas ${hh(r.sum)} de ${hh(r.tot)}`:`Sem sumários registados · ${hh(r.tot)}`}</span><span class="f">Fim previsto: ${r.fim}</span><span class="tag ${c}">${e}</span></button>`}).join('');
@@ -512,7 +526,28 @@ function limpar(lista){const antes=JSON.parse(JSON.stringify(S));
  toast(lista.length>1?`Sumários limpos em ${lista.length} turmas.`:`Sumários limpos: ${nomeT(lista[0])}.`,()=>{S=antes;guardar();carregaTurma()})}
 $('rAll').onclick=()=>limpar(S.turmas);
 $('rUma').onclick=()=>limpar([T()]);
-const nomeFich=t=>t.ficheiro||(slug(nomeT(t)).replace(/_/g,'')||'turma')+'.json';
+/* gravar no site: Apps Script + folha Google; só contas @ivs.pt (início de sessão Google) */
+let idTok=null,idExp=0,pendente=null,gsi=null;
+function carregaGsi(){return gsi||(gsi=new Promise((ok,ko)=>{const sc=document.createElement('script');sc.src='https://accounts.google.com/gsi/client';sc.async=true;sc.onload=ok;sc.onerror=()=>ko(new Error('não foi possível abrir o início de sessão Google'));document.head.appendChild(sc)}))}
+async function pedirSessao(){await carregaGsi();
+ google.accounts.id.initialize({client_id:CFG.clientId,hd:'ivs.pt',auto_select:true,callback:r=>{idTok=r.credential;try{const p=JSON.parse(atob(r.credential.split('.')[1].replace(/-/g,'+').replace(/_/g,'/')));idExp=p.exp*1000;$('quem').textContent='Sessão: '+p.email}catch(e){idExp=Date.now()+30*6e4}$('dlgK').close();const l=pendente;pendente=null;if(l)gravar(l)}});
+ $('gBtn').innerHTML='';google.accounts.id.renderButton($('gBtn'),{theme:'outline',size:'large',text:'signin_with',locale:'pt-PT'});$('dlgK').showModal()}
+async function gravar(lista){
+ lista=lista.filter(t=>!vazia(t));if(!lista.length)return;
+ if(!CFG.api||!CFG.clientId){$('gravMsg').textContent='A gravação no site ainda não está ligada (falta configurar dados/config.json).';return}
+ if(!idTok||Date.now()>idExp-6e4){pendente=lista;try{await pedirSessao()}catch(e){$('gravMsg').textContent='Não foi possível gravar: '+e.message+'.'}return}
+ const btns=[$('gravar'),$('gravarAll')];btns.forEach(b=>b.disabled=true);$('gravMsg').textContent='A gravar…';
+ try{lista.forEach(t=>{t.ficheiro=nomeFich(t);if(!t.atualizado)t.atualizado=agora()});
+  const r=await fetch(CFG.api,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({idToken:idTok,turmas:lista})});
+  const o=await r.json();if(!o.ok){if(o.sessao){idTok=null}throw new Error(o.erro||'resposta inválida')}
+  lista.forEach(t=>{S.site[t.id]={ficheiro:t.ficheiro,atualizado:t.atualizado,por:o.email}});guardar();listaTurmas();
+  $('gravMsg').textContent=`Gravado no site por ${o.email}: ${lista.map(nomeT).join(', ')}. Os colegas veem a alteração ao abrir a página.`}
+ catch(e){$('gravMsg').textContent='Não foi possível gravar: '+(e.message||'sem ligação')+'.'}
+ finally{btns.forEach(b=>b.disabled=false)}}
+$('gravar').onclick=()=>gravar([T()]);
+$('gravarAll').onclick=()=>gravar(S.turmas);
+$('kNao').onclick=()=>{pendente=null;$('dlgK').close()};
+const nomeFich=t=>{if(t.ficheiro)return t.ficheiro;const c=cursoT(t),base=(slug(curtoT(t)).replace(/_/g,'')||'turma')+(c!==SEM?'-'+slug(c).split('_').filter(w=>w.length>2).map(w=>w[0].toUpperCase()).join(''):'');let f=base+'.json';if(S.turmas.some(o=>o!==t&&o.ficheiro===f)||SITE_FICH.includes(f))f=base+'-'+t.id+'.json';return f};
 $('pubAll').onclick=async()=>{const fs=[];for(const t of S.turmas){if(vazia(t))continue;const f=nomeFich(t);t.ficheiro=f;fs.push(f);descarregar({app:'previsao-ivs',versao:1,turmas:[t]},f);await new Promise(r=>setTimeout(r,350))}
  guardar();const ind=[...new Set([...SITE_FICH,...fs])];if(ind.length>SITE_FICH.length)descarregar({ficheiros:ind},'indice.json');
  $('impMsg').textContent=`Descarregados ${fs.length} ficheiros${ind.length>SITE_FICH.length?' e indice.json':''}. Carregue-os todos de uma vez na pasta dados do GitHub e faça "Commit changes".`};
@@ -543,14 +578,19 @@ $('foot').textContent='Calendário escolar: '+Object.entries(CALENDARIOS).map(([
 /* turmas gravadas no site (pasta dados/) */
 const igual=(a,b)=>{const k=t=>JSON.stringify([t.nome,t.ano,t.anoLetivo,t.ref,t.disciplinas.map(d=>[d.id,d.nome,+d.sumariadas||0,+d.total||0,d.horas,d.inicio||''])]);return k(a)===k(b)};
 let SITE_FICH=[];
+let CFG={api:'',clientId:''};
 async function doSite(){
- try{const ix=await (await fetch('dados/indice.json',{cache:'no-cache'})).json();SITE_FICH=(ix.ficheiros||[]).filter(f=>/^[A-Za-z0-9_-]+\.json$/.test(f));}catch(e){return}
+ try{CFG={...CFG,...await (await fetch('dados/config.json',{cache:'no-cache'})).json()}}catch(e){}
+ try{const ix=await (await fetch('dados/indice.json',{cache:'no-cache'})).json();SITE_FICH=(ix.ficheiros||[]).filter(f=>/^[A-Za-z0-9_-]+\.json$/.test(f));}catch(e){}
  const lidas=await Promise.all(SITE_FICH.map(f=>fetch('dados/'+f,{cache:'no-cache'}).then(r=>r.ok?r.json():null).then(o=>(o&&o.turmas||[]).map(t=>({...limpaTurma(t),ficheiro:f}))).catch(()=>[])));
- const site=lidas.flat();if(!site.length)return;
+ /* turmas gravadas pelos professores na folha (mais recentes ganham) */
+ if(CFG.api)try{const o=await (await fetch(CFG.api,{cache:'no-store'})).json();lidas.push((o.turmas||[]).map(t=>({...limpaTurma(t),ficheiro:t.ficheiro||undefined,gravadoPor:String(t.gravadoPor||'')})))}catch(e){$('siteMsg').textContent='Não foi possível ler as turmas gravadas pelos professores.'}
+ const porId=new Map();for(const t of lidas.flat()){const o=porId.get(t.id);if(!o||(t.atualizado||'')>(o.atualizado||''))porId.set(t.id,t)}
+ const site=[...porId.values()];if(!site.length)return;
  if(S.turmas.length===1&&vazia(S.turmas[0])&&!S.site[S.turmas[0].id])S.turmas=[];
  let novas=0,atual=0;
  for(const st of site){if(!st.atualizado)st.atualizado='2000-01-01T00:00:00Z';
-  S.site[st.id]={ficheiro:st.ficheiro,atualizado:st.atualizado};
+  S.site[st.id]={ficheiro:st.ficheiro,atualizado:st.atualizado,por:st.gravadoPor||''};
   if(S.ocultas.includes(st.id))continue;
   const k=S.turmas.findIndex(x=>x.id===st.id);
   if(k<0){S.turmas.push(st);novas++}
@@ -558,7 +598,7 @@ async function doSite(){
  if(!S.turmas.length)S.turmas.push(novaTurma());
  if(!S.turmas.some(t=>t.id===S.atual))S.atual=S.turmas[0].id;
  guardar();carregaTurma();
- $('siteMsg').textContent=`${site.length} turma${site.length>1?'s':''} gravada${site.length>1?'s':''} no site.`+(S.turmas.some(t=>estadoT(t)[0]!=='igual ao site')?' As marcadas «por publicar» têm alterações que só estão neste computador.':'');
+ $('siteMsg').textContent=`${site.length} turma${site.length>1?'s':''} gravada${site.length>1?'s':''} no site.`+(S.turmas.some(t=>estadoT(t)[1]==='w')?' As marcadas «por gravar» têm alterações que só estão neste computador.':'');
 }
 window.PREV={prever,contexto,get S(){return S}};
 carregaTurma();doSite();
