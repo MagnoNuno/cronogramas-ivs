@@ -2,7 +2,12 @@
 
 Página web para os professores do Instituto Vaz Serra gerarem o cronograma anual de uma disciplina no modelo **IMP.IVS.098** (.docx).
 
-O professor escolhe o curso, a turma e a disciplina, indica o horário semanal e o total de horas (ou os módulos), e descarrega o Word. O ficheiro é gerado no próprio browser, por isso nenhum dado sai do computador.
+Há duas páginas:
+
+- **Cronogramas** (`index.html`): o professor escolhe o curso, a turma e a disciplina, indica o horário semanal e o total de horas (ou os módulos), e descarrega o Word.
+- **Previsão do fim das disciplinas** (`previsao.html`): para cada turma, indica-se por disciplina as horas já sumariadas, o total de horas e o horário semanal; a página calcula a data prevista do fim de cada disciplina e da turma. Os dados ficam guardados no browser e podem ser exportados e importados num ficheiro .json.
+
+Tudo é calculado no próprio browser, por isso nenhum dado sai do computador.
 
 ## Regras
 
@@ -10,6 +15,6 @@ O professor escolhe o curso, a turma e a disciplina, indica o horário semanal e
 
 ## Atualização anual (julho, quando sai o despacho do calendário escolar)
 
-1. Em `fonte/src.html`, acrescentar o novo ano letivo ao objeto `CALENDARIOS` (início, fim por ano de escolaridade, interrupções e períodos).
-2. Reconstruir a página: `python3 fonte/build.py fonte/src.html fonte/Modelo_IMP.IVS.098.docx index.html`
+1. Em `fonte/calendario.js`, acrescentar o novo ano letivo ao objeto `CALENDARIOS` (início, fim por ano de escolaridade, interrupções e períodos). Este ficheiro serve as duas páginas.
+2. Reconstruir as páginas: `python3 fonte/build.py`
 3. Fazer commit. O GitHub Pages atualiza o link sozinho.

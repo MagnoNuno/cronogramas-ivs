@@ -20,6 +20,7 @@ header{background:var(--co);color:#fff;border-bottom:4px solid #0f8b8d}
 header div{max-width:1240px;margin:auto;padding:18px 20px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
 header h1{font-size:clamp(28px,4vw,40px);line-height:1.05}
 header p{margin:0;opacity:.9;font-size:15px}
+header a.nav{color:#fff;font-size:15px;font-weight:600;text-underline-offset:3px;flex-basis:100%;text-align:right}
 main{max-width:1240px;margin:auto;padding:20px;display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:24px;align-items:start}
 @media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}}
 @media(min-width:901px){.res{position:sticky;top:12px}}
@@ -68,7 +69,7 @@ footer{max-width:1240px;margin:auto;padding:0 20px 28px;font-size:14px;color:var
 </style>
 </head>
 <body>
-<header><div><h1>Cronogramas IVS</h1><p>Modelo IMP.IVS.098 · o Word é gerado no seu computador, nenhum dado sai daqui</p></div></header>
+<header><div><h1>Cronogramas IVS</h1><p>Modelo IMP.IVS.098 · o Word é gerado no seu computador, nenhum dado sai daqui</p><a class="nav" href="previsao.html">Previsão do fim das disciplinas →</a></div></header>
 <main>
 <form id="f" autocomplete="off">
  <section>
@@ -136,17 +137,10 @@ footer{max-width:1240px;margin:auto;padding:0 20px 28px;font-size:14px;color:var
 <footer id="foot"></footer>
 <div class="sig">Invyra Chron - Nuno Magno</div>
 <script>
-/* ===== Calendário escolar: atualizar uma vez por ano (julho), quando sai o despacho ===== */
-const CALENDARIOS={
- "2026/2027":{fonte:"Despacho n.º 8368/2024",inicio:"2026-09-11",
-  fim:{10:"2027-06-11",11:"2027-06-04",12:"2027-06-04"},
-  natal:["2026-12-16","2027-01-01"],carnaval:["2027-02-08","2027-02-10"],pascoa:["2027-03-22","2027-04-02"],
-  periodos:[["2026-09-11","2026-12-15"],["2027-01-04","2027-03-19"],["2027-04-05",null]]}
-};
+/*__CALENDARIO__*/
 const CURSOS=[ /* nomes do Catálogo Nacional de Qualificações, como aparecem no cabeçalho */
  "Técnico Auxiliar de Farmácia","Técnico de Apoio à Intervenção Social","Técnico de Apoio Psicossocial",
  "Técnico de Desenvolvimento de Software","Técnico de Desporto","Técnico de Mecatrónica","Técnico de Sistemas de Computação e Redes"];
-const MUNICIPAL="06-24"; /* feriado municipal da Sertã */
 const LIMITE="07-31";    /* último dia possível (o modelo vai até julho) */
 </script>
 <script>

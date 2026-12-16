@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Previsão do fim das disciplinas · IVS</title>
+<meta name="claude:search" content="Previsão da data de fim de cada disciplina de uma turma a partir das horas já sumariadas, do total de horas e do horário semanal, com o calendário escolar, feriados e interrupções letivas. Mostra quando a turma acaba.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0b1220);--ink:light-dark(#14213d,#e6ebf2);--mut:light-dark(#5b6678,#a4afc0);--zone:light-dark(#f3f5f8,#141d2e);--line:light-dark(#d5dbe3,#2b3649);--co:#0b2447;--co2:light-dark(#0b2447,#9db8e0);--ac:light-dark(#0f8b8d,#3cc4c4);--err:light-dark(#b3141c,#ff8a8f);--warn:light-dark(#8a5a00,#f2c46b);--bar:light-dark(#0b2447,#9db8e0);--bar2:light-dark(#0f8b8d,#3cc4c4)}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;font-weight:600;margin:0}
+header{background:var(--co);color:#fff;border-bottom:4px solid #0f8b8d}
+header div{max-width:1240px;margin:auto;padding:18px 20px;display:flex;flex-wrap:wrap;gap:6px 24px;align-items:baseline;justify-content:space-between}
+header h1{font-size:clamp(26px,3.6vw,38px);line-height:1.05}
+header p{margin:0;opacity:.9;font-size:15px}
+header a.nav{color:#fff;font-size:15px;font-weight:600;text-underline-offset:3px;flex-basis:100%;text-align:right}
+main{max-width:1240px;margin:auto;padding:20px}
+section{background:var(--zone);border-radius:6px;padding:16px;margin-bottom:16px;border-top:3px solid var(--co2)}
+section h2{font-size:18px;margin-bottom:10px;color:var(--co2)}
+label{display:block;font-size:14px;color:var(--mut);font-weight:500}
+input,select{font:16px Inter,system-ui,sans-serif;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:4px;padding:8px 10px;width:100%;min-height:44px;margin-top:3px}
+input[type=number]{text-align:center;font-variant-numeric:tabular-nums}
+input:focus-visible,select:focus-visible,button:focus-visible{outline:3px solid var(--co2);outline-offset:1px}
+button,.btn{font:600 15px Inter,system-ui,sans-serif;min-height:44px;padding:0 16px;border-radius:4px;border:1px solid var(--co2);background:transparent;color:var(--co2);cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:6px}
+button.main{background:var(--co);color:#fff;border-color:var(--co)}
+button.ghost{border-color:var(--line);color:var(--mut)}
+.bar-top{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+.bar-top label{flex:1 1 220px}
+.bar-top .acts{display:flex;flex-wrap:wrap;gap:8px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+.hint{font-size:14px;color:var(--mut);margin:6px 0 0}
+.row-ref{display:flex;gap:6px;align-items:end}
+.row-ref button{flex:none}
+/* resumo */
+.kpi{display:flex;flex-wrap:wrap;gap:10px 36px;margin:4px 0 12px}
+.kpi b{display:block;font:600 32px/1.1 "Space Grotesk",sans-serif;color:var(--ac);font-variant-numeric:tabular-nums}
+.kpi span{font-size:14px;color:var(--mut)}
+.msg{padding:10px 12px;border-left:4px solid var(--warn);background:var(--bg);color:var(--warn);margin:0 0 12px;font-weight:500}
+.msg.err{border-color:var(--err);color:var(--err)}
+.msg:empty{display:none}
+table.res{border-collapse:collapse;width:100%;font-size:15px}
+table.res th,table.res td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:middle}
+table.res th{font-size:13px;color:var(--mut);font-weight:600}
+table.res td.n,table.res th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.res tr.last td{font-weight:600}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:1px 7px;border-radius:3px;border:1px solid currentColor;margin-left:6px;white-space:nowrap}
+.tag.ok{color:var(--ac)}.tag.w{color:var(--warn)}.tag.e{color:var(--err)}
+.scroll{overflow-x:auto}
+/* linha do tempo */
+.tl{margin-top:14px}
+.tl-row{display:grid;grid-template-columns:minmax(90px,200px) minmax(0,1fr);gap:10px;align-items:center;min-height:26px}
+.tl-row .nm{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tl-track{position:relative;height:16px}
+.tl-track i{position:absolute;top:2px;height:12px;border-radius:2px;background:var(--bar)}
+.tl-track i.pos{background:var(--bar2)}
+.tl-track i.nc{background:repeating-linear-gradient(135deg,var(--err) 0 4px,transparent 4px 8px)}
+.tl-axis{position:relative;height:20px;font-size:12px;color:var(--mut)}
+.tl-axis span{position:absolute;transform:translateX(-50%);top:0}
+.tl-wrap{position:relative;height:100%}
+.tl-line{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--mut);pointer-events:none}
+.tl-line.hoje{border-left:2px solid var(--err)}
+.tl-leg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--mut);margin-top:6px}
+.tl-leg i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:0}
+/* disciplinas */
+.discs{display:grid;gap:12px}
+.disc{background:var(--bg);border:1px solid var(--line);border-left:4px solid var(--co2);border-radius:4px;padding:12px;display:grid;grid-template-columns:minmax(0,1fr) 230px;gap:12px 18px}
+@media(max-width:760px){.disc{grid-template-columns:minmax(0,1fr)}}
+.disc .top{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:8px;align-items:end}
+.disc .top button{padding:0}
+.disc .nums{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:8px;align-items:end}
+.disc .days{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) minmax(0,1.1fr);gap:6px;margin-top:8px}
+.disc .days output{display:flex;flex-direction:column;justify-content:end;font-size:14px;color:var(--mut);font-weight:500}
+.disc .days output b{display:flex;align-items:center;justify-content:center;min-height:44px;margin-top:3px;font:600 16px Inter,sans-serif;color:var(--ink);border:1px dashed var(--line);border-radius:4px}
+.disc .out{border-left:1px solid var(--line);padding-left:16px;display:flex;flex-direction:column;justify-content:center}
+@media(max-width:760px){.disc .out{border-left:0;border-top:1px solid var(--line);padding:10px 0 0}}
+.disc .out .d{font:600 28px/1.15 "Space Grotesk",sans-serif;color:var(--ac);font-variant-numeric:tabular-nums}
+.disc .out .s{font-size:14px;color:var(--mut)}
+.disc .out .s+.s{margin-top:2px}
+.disc .out.w .d{color:var(--warn)}.disc .out.e .d{color:var(--err)}
+.prog{height:6px;background:var(--line);border-radius:3px;margin:8px 0 6px;overflow:hidden}
+.prog i{display:block;height:100%;background:var(--ac)}
+details.mais summary{cursor:pointer;font-size:14px;color:var(--mut);margin-top:8px}
+.addrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+footer{max-width:1240px;margin:auto;padding:0 20px 28px;font-size:14px;color:var(--mut)}
+.sig{background:var(--co);color:#fff;text-align:center;padding:14px 20px;font:500 15px Inter,sans-serif;letter-spacing:.02em}
+#toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--co);color:#fff;padding:10px 16px;border-radius:4px;font-size:15px;display:flex;gap:14px;align-items:center;box-shadow:0 4px 18px #0004;z-index:5}
+#toast button{color:#fff;border-color:#fff;min-height:34px}
+@media(max-width:600px){table.res th:nth-child(2),table.res td:nth-child(2),table.res th:nth-child(3),table.res td:nth-child(3){display:none}table.res{font-size:14px}table.res th,table.res td{padding:6px 4px}main{padding:12px}section{padding:12px 10px}.disc{padding:10px}.tl-row{grid-template-columns:90px minmax(0,1fr)}}
+@media print{
+ header a.nav,.noprint,#toast,details.mais,.disc .top button,.addrow{display:none!important}
+ body{font-size:12px;background:#fff;color:#000}
+ section{break-inside:avoid;background:#fff;border:1px solid #ccc}
+ .disc{break-inside:avoid}
+ input,select{border:0;padding:0;min-height:0;background:transparent}
+}
+</style>
+</head>
+<body>
+<header><div><h1>Previsão do fim das disciplinas</h1><p>Quando acaba cada disciplina e quando acaba a turma · os dados ficam neste computador</p><a class="nav" href="./">← Cronogramas IVS</a></div></header>
+<main>
+ <section class="noprint">
+  <div class="bar-top">
+   <label>Turma<select id="turmaSel"></select></label>
+   <div class="acts">
+    <button type="button" id="novaT">+ Nova turma</button>
+    <button type="button" id="dupT" class="ghost">Duplicar</button>
+    <button type="button" id="apagaT" class="ghost">Apagar turma</button>
+   </div>
+  </div>
+ </section>
+
+ <section>
+  <h2>1. Turma</h2>
+  <div class="g">
+   <label>Nome da turma<input id="tNome" placeholder="Ex.: 10.º C"></label>
+   <label>Ano<select id="tAno"><option value="10">10.º</option><option value="11">11.º</option><option value="12">12.º</option></select></label>
+   <label>Ano letivo<select id="tAL"></select></label>
+   <div><label for="tRef">Sumários registados até</label>
+    <div class="row-ref"><input id="tRef" type="date"><button type="button" id="hoje" class="ghost noprint">Hoje</button></div>
+   </div>
+  </div>
+  <p class="hint">A contagem das aulas que faltam começa no dia a seguir a esta data. Quando atualizar as horas sumariadas, atualize também a data.</p>
+ </section>
+
+ <section id="resumo">
+  <h2 id="rTit">Resumo da turma</h2>
+  <p class="msg" id="aviso"></p>
+  <div class="kpi" id="kpi"></div>
+  <div class="scroll"><table class="res" id="tab"></table></div>
+  <div class="tl" id="tl"></div>
+ </section>
+
+ <section>
+  <h2>2. Disciplinas</h2>
+  <p class="hint" style="margin:0 0 10px">Horas de aula em cada dia da semana, como no horário (0 nos dias sem aula). As horas por semana somam-se sozinhas.</p>
+  <div class="discs" id="discs"></div>
+  <div class="addrow noprint">
+   <button type="button" id="addD" class="main">+ Adicionar disciplina</button>
+   <button type="button" id="doCrono" class="ghost" hidden>Trazer a disciplina do Cronogramas</button>
+  </div>
+ </section>
+
+ <section class="noprint">
+  <h2>3. Guardar e partilhar</h2>
+  <p class="hint" style="margin:0 0 10px">Tudo fica guardado automaticamente neste browser. Exporte um ficheiro para ter uma cópia, mudar de computador ou partilhar com um colega.</p>
+  <div class="addrow" style="margin-top:0">
+   <button type="button" id="expT">Exportar esta turma</button>
+   <button type="button" id="expAll">Exportar todas as turmas</button>
+   <button type="button" id="imp">Importar ficheiro…</button>
+   <button type="button" id="prt" class="ghost">Imprimir / PDF</button>
+   <input type="file" id="impF" accept=".json,application/json" hidden>
+  </div>
+  <p class="hint" id="impMsg"></p>
+ </section>
+</main>
+<footer id="foot"></footer>
+<div class="sig">Invyra Chron - Nuno Magno</div>
+<div id="toast" hidden><span id="toastTxt"></span><button type="button" id="toastBtn">Anular</button></div>
+<script>
+/* ===== Calendário escolar: atualizar uma vez por ano (julho), quando sai o despacho ===== */
+const CALENDARIOS={
+ "2026/2027":{fonte:"Despacho n.º 8368/2024",inicio:"2026-09-11",
+  fim:{10:"2027-06-11",11:"2027-06-04",12:"2027-06-04"},
+  natal:["2026-12-16","2027-01-01"],carnaval:["2027-02-08","2027-02-10"],pascoa:["2027-03-22","2027-04-02"],
+  periodos:[["2026-09-11","2026-12-15"],["2027-01-04","2027-03-19"],["2027-04-05",null]]}
+};
+const MUNICIPAL="06-24"; /* feriado municipal da Sertã */
+</script>
+<script>
+{
+/* ---------- datas (UTC, sem horas; mesma lógica da página de cronogramas) ---------- */
+const D=s=>{const[a,b,c]=s.split('-').map(Number);return Date.UTC(a,b-1,c)};
+const DAY=864e5;
+const iso=t=>new Date(t).toISOString().slice(0,10);
+const wd=t=>(new Date(t).getUTCDay()+6)%7; // 0=seg
+const p2=n=>String(n).padStart(2,'0');
+const dm=t=>{const x=new Date(t);return p2(x.getUTCDate())+'/'+p2(x.getUTCMonth()+1)};
+const dmy=t=>dm(t)+'/'+new Date(t).getUTCFullYear();
+const DSEM=['seg','ter','qua','qui','sex','sáb','dom'];
+function pascoa(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return Date.UTC(y,mo-1,da)}
+function feriados(y0,mun){
+ const y1=y0+1,s=new Set();
+ for(const md of['10-05','11-01','12-01','12-08','12-25'])s.add(D(y0+'-'+md));
+ for(const md of['01-01','04-25','05-01','06-10','08-15'])s.add(D(y1+'-'+md));
+ const e=pascoa(y1);s.add(e-2*DAY);s.add(e);s.add(e+60*DAY);
+ if(mun)s.add(D(mun));
+ return s;
+}
+const LIMITE='08-31'; /* último dia em que se procura a data de fim */
+
+/* contexto do ano letivo: dias de aula possíveis */
+const CTX={};
+function contexto(al,ano){const k=al+'|'+ano;if(CTX[k])return CTX[k];
+ const cal=CALENDARIOS[al];if(!cal)return null;
+ const y0=+al.slice(0,4),fer=feriados(y0,(y0+1)+'-'+MUNICIPAL);
+ const em=(a,b)=>t=>t>=D(a)&&t<=D(b);
+ const pausas=[em(...cal.natal),em(...cal.carnaval),em(...cal.pascoa)];
+ const livre=t=>wd(t)<5&&!fer.has(t)&&!pausas.some(f=>f(t));
+ return CTX[k]={cal,y0,INI:D(cal.inicio),FIM:D(cal.fim[ano]),LIM:D((y0+1)+'-'+LIMITE),livre,fer};
+}
+
+/* previsão de uma disciplina */
+function prever(t,d){
+ const c=contexto(t.anoLetivo,t.ano);
+ const H=d.horas.map(h=>Math.max(0,+h||0)),sem=H.reduce((a,b)=>a+b,0);
+ const total=+d.total||0,sum=+d.sumariadas||0,falta=total-sum;
+ const r={sem,total,sum,falta,c};
+ if(!c)return{...r,estado:'semCal'};
+ if(!total)return{...r,estado:'semTotal'};
+ if(falta<=0)return{...r,estado:'concluida',excesso:-falta};
+ if(!sem)return{...r,estado:'semHorario'};
+ const ref=t.ref?D(t.ref)+DAY:c.INI;
+ const ini=Math.max(c.INI,ref,d.inicio?D(d.inicio):0);
+ let acc=0,aulas=0,fim=null,cap=0;
+ for(let x=ini;x<=c.LIM;x+=DAY){
+  const h=H[wd(x)];if(!h)continue;
+  if(!c.livre(x))continue;
+  if(x<=c.FIM)cap+=h;
+  if(fim===null){acc+=h;aulas++;if(acc>=falta){fim=x}}
+  else if(x>c.FIM)break;
+ }
+ if(fim===null)return{...r,estado:'naoCabe',ini,acc,cap,aulas};
+ const ultimo=H[wd(fim)]-(acc-falta);
+ return{...r,estado:'ok',ini,fim,aulas,cap,ultimo,hDia:H[wd(fim)],depois:fim>c.FIM};
+}
+
+/* ---------- dados ---------- */
+const KEY='ivs-previsao';
+const uid=()=>Math.random().toString(36).slice(2,10);
+const hoje=()=>{const n=new Date();return n.getFullYear()+'-'+p2(n.getMonth()+1)+'-'+p2(n.getDate())};
+const AL0=Object.keys(CALENDARIOS).sort().pop();
+const novaDisc=(o={})=>({id:uid(),nome:'',sumariadas:'',total:'',horas:[0,0,0,0,0],inicio:'',...o});
+const novaTurma=(o={})=>({id:uid(),nome:'',ano:'10',anoLetivo:AL0,ref:hoje(),disciplinas:[novaDisc()],...o});
+let S;
+try{S=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!S||!Array.isArray(S.turmas)||!S.turmas.length){const t=novaTurma();S={versao:1,atual:t.id,turmas:[t]}}
+const T=()=>S.turmas.find(t=>t.id===S.atual)||S.turmas[0];
+const guardar=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+
+/* ---------- interface ---------- */
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+const nomeT=t=>t.nome.trim()||'Turma sem nome';
+const nomeD=(d,i)=>d.nome.trim()||'Disciplina '+(i+1);
+const hh=n=>(Math.round(n*10)/10).toLocaleString('pt-PT')+' h';
+$('tAL').innerHTML=Object.keys(CALENDARIOS).map(k=>`<option>${k}</option>`).join('');
+
+function listaTurmas(){$('turmaSel').innerHTML=S.turmas.map(t=>`<option value="${t.id}">${esc(nomeT(t))}</option>`).join('');$('turmaSel').value=T().id;$('apagaT').disabled=S.turmas.length<2&&!T().disciplinas.some(d=>d.nome||d.total)}
+
+function cartao(d,i){
+ const el=document.createElement('div');el.className='disc';el.dataset.id=d.id;
+ el.innerHTML=`<div>
+  <div class="top"><label>Disciplina<input data-k="nome" placeholder="Ex.: Programação e Algoritmia"></label><button type="button" class="ghost" data-del aria-label="Remover disciplina" title="Remover disciplina">✕</button></div>
+  <div class="nums">
+   <label>Horas sumariadas<input data-k="sumariadas" type="number" min="0" step="1" inputmode="numeric" placeholder="0"></label>
+   <label>Total de horas<input data-k="total" type="number" min="0" step="1" inputmode="numeric" placeholder="Ex.: 102"></label>
+   <label>Em falta<input data-falta readonly tabindex="-1" aria-readonly="true"></label>
+  </div>
+  <div class="days">${['Seg','Ter','Qua','Qui','Sex'].map((n,k)=>`<label>${n}<input data-h="${k}" type="number" min="0" max="10" inputmode="numeric"></label>`).join('')}<output>h/semana<b data-sem>0</b></output></div>
+  <details class="mais"><summary>Começa mais tarde no ano?</summary>
+   <label style="margin-top:6px;max-width:240px">Primeira aula (opcional)<input data-k="inicio" type="date"></label>
+   <p class="hint">Só para disciplinas que ainda não começaram e só arrancam numa data posterior.</p>
+  </details>
+ </div>
+ <div class="out" aria-live="polite"></div>`;
+ el.querySelector('[data-k=nome]').value=d.nome;
+ el.querySelector('[data-k=sumariadas]').value=d.sumariadas;
+ el.querySelector('[data-k=total]').value=d.total;
+ el.querySelector('[data-k=inicio]').value=d.inicio||'';
+ if(d.inicio)el.querySelector('details').open=true;
+ d.horas.forEach((h,k)=>el.querySelector(`[data-h="${k}"]`).value=h||0);
+ return el;
+}
+
+function desenhaDiscs(){const t=T();$('discs').replaceChildren(...t.disciplinas.map(cartao));}
+
+function saida(r,c){
+ const lim=c?dmy(c.FIM):'';
+ switch(r.estado){
+  case'semCal':return['e','—','Não há calendário escolar para este ano letivo.'];
+  case'semTotal':return['','—','Indique o total de horas da disciplina.'];
+  case'concluida':return['',  'Concluída', r.excesso?`Sumariadas mais ${hh(r.excesso)} do que o total.`:'Todas as horas estão sumariadas.'];
+  case'semHorario':return['','—','Indique as horas de aula em cada dia da semana.'];
+  case'naoCabe':return['e','Não cabe',`Até ${dmy(c.LIM)} só há ${hh(r.acc)} de aulas com este horário e faltam ${hh(r.falta)}.`];
+  case'ok':{const s=[`${DSEM[wd(r.fim)]}. · ${r.aulas} aula${r.aulas>1?'s':''} em falta`];
+   if(r.ultimo<r.hDia)s.push(`No último dia só se dá ${hh(r.ultimo)}.`);
+   if(r.depois)s.push(`Depois do fim do ano letivo (${lim}). Até essa data há ${hh(r.cap)} de aulas.`);
+   else s.push(`Até ao fim do ano letivo (${lim}) há ${hh(r.cap)} de aulas.`);
+   return[r.depois?'w':'',dmy(r.fim),...s]}
+ }
+}
+
+function atualizaCartao(el,d,r){
+ el.querySelector('[data-sem]').textContent=r.sem;
+ el.querySelector('[data-falta]').value=r.total?(r.falta>0?r.falta:0):'';
+ const[cls,big,...linhas]=saida(r,r.c);
+ const pct=r.total?Math.min(100,Math.max(0,r.sum/r.total*100)):0;
+ const o=el.querySelector('.out');o.className='out'+(cls?' '+cls:'');
+ o.innerHTML=`<span class="s">Fim previsto</span><span class="d">${big}</span>`+(r.total?`<div class="prog" title="${Math.round(pct)}% sumariado"><i style="width:${pct}%"></i></div>`:'')+linhas.map(l=>`<span class="s">${esc(l)}</span>`).join('');
+}
+
+function resumo(){
+ const t=T(),c=contexto(t.anoLetivo,t.ano);
+ const rs=t.disciplinas.map(d=>prever(t,d));
+ [...$('discs').children].forEach((el,i)=>atualizaCartao(el,t.disciplinas[i],rs[i]));
+ $('rTit').textContent='Resumo · '+nomeT(t);
+ const ok=rs.map((r,i)=>({r,i})).filter(x=>x.r.estado==='ok');
+ const cab=rs.filter(r=>r.estado==='naoCabe'),inc=rs.filter(r=>['semTotal','semHorario'].includes(r.estado));
+ const conc=rs.filter(r=>r.estado==='concluida').length;
+ const av=[];
+ if(cab.length)av.push(`${cab.length===1?'Uma disciplina não cabe':cab.length+' disciplinas não cabem'} no calendário até ${c?dmy(c.LIM):'agosto'}: reveja o horário ou as horas.`);
+ if(inc.length)av.push(`${inc.length===1?'Uma disciplina tem':inc.length+' disciplinas têm'} dados por preencher e ${inc.length===1?'não entra':'não entram'} no resumo.`);
+ $('aviso').textContent=av.join(' ');$('aviso').className='msg'+(cab.length?' err':'');
+ const ultimo=ok.length?ok.reduce((a,b)=>b.r.fim>a.r.fim?b:a):null;
+ const faltaTot=rs.reduce((s,r)=>s+(r.total&&r.falta>0?r.falta:0),0);
+ const kp=[];
+ if(cab.length)kp.push(`<div><b style="color:var(--err)">Não cabe</b><span>fim previsto da turma: ${cab.length===1?'uma disciplina não cabe':cab.length+' disciplinas não cabem'} até ${dm(c.LIM)}</span></div>`);
+ else if(ultimo){const mesmo=ok.filter(x=>x.r.fim===ultimo.r.fim).map(x=>nomeD(t.disciplinas[x.i],x.i));
+  kp.push(`<div><b>${dmy(ultimo.r.fim)}</b><span>fim previsto da turma (${esc(mesmo.join(', '))})</span></div>`)}
+ else if(rs.length&&conc===rs.length)kp.push(`<div><b>Concluída</b><span>todas as disciplinas</span></div>`);
+ kp.push(`<div><b>${hh(faltaTot)}</b><span>em falta no total</span></div>`);
+ kp.push(`<div><b>${conc}/${rs.length}</b><span>disciplinas concluídas</span></div>`);
+ if(c)kp.push(`<div><b>${dmy(c.FIM)}</b><span>fim do ano letivo (${t.ano}.º ano)</span></div>`);
+ $('kpi').innerHTML=kp.join('');
+ // tabela ordenada pela data de fim
+ const ord=rs.map((r,i)=>({r,i})).sort((a,b)=>{const k=x=>x.r.estado==='ok'?x.r.fim:x.r.estado==='naoCabe'?9e15:x.r.estado==='concluida'?-1:9e15+1;return k(a)-k(b)||a.i-b.i});
+ $('tab').innerHTML='<thead><tr><th>Disciplina</th><th class="n">Sumariadas</th><th class="n">Total</th><th class="n">Em falta</th><th class="n">h/sem.</th><th>Fim previsto</th></tr></thead><tbody>'+
+  ord.map(({r,i})=>{const d=t.disciplinas[i];let f;
+   switch(r.estado){case'ok':f=dmy(r.fim)+(r.depois?'<span class="tag w">depois de '+dm(c.FIM)+'</span>':'');break;
+    case'concluida':f='<span class="tag ok">concluída</span>';break;
+    case'naoCabe':f='<span class="tag e">não cabe até '+dm(c.LIM)+'</span>';break;
+    default:f='<span style="color:var(--mut)">por preencher</span>'}
+   return`<tr class="${ultimo&&r.estado==='ok'&&r.fim===ultimo.r.fim?'last':''}"><td>${esc(nomeD(d,i))}</td><td class="n">${r.sum?hh(r.sum):'0 h'}</td><td class="n">${r.total?hh(r.total):'—'}</td><td class="n">${r.total?hh(Math.max(0,r.falta)):'—'}</td><td class="n">${r.sem}</td><td>${f}</td></tr>`}).join('')+'</tbody>';
+ linhaTempo(t,c,rs);
+ listaTurmas();
+}
+
+function linhaTempo(t,c,rs){
+ const box=$('tl');const vis=rs.map((r,i)=>({r,i})).filter(x=>x.r.estado==='ok'||x.r.estado==='naoCabe');
+ if(!c||!vis.length){box.innerHTML='';return}
+ const A=c.INI,fimMax=Math.max(c.FIM,...vis.map(x=>x.r.estado==='ok'?x.r.fim:c.LIM));
+ const B=Math.max(D((c.y0+1)+'-07-31'),fimMax+DAY);
+ const X=x=>((x-A)/(B-A)*100).toFixed(2)+'%';
+ const W=(a,b)=>((b-a)/(B-A)*100).toFixed(2)+'%';
+ const ticks=[];for(let k=0;;k++){const y=c.y0+(8+k>=12?1:0),m=(8+k)%12;const x=Date.UTC(y,m,1);if(x>B)break;if(x>=A)ticks.push(x)}
+ const MS=['jan','fev','mar','abr','mai','jun','jul','ago','set','out','nov','dez'];
+ const hojeT=t.ref?D(t.ref):null;
+ const rows=vis.map(({r,i})=>{const d=t.disciplinas[i];const a=r.ini,b=r.estado==='ok'?r.fim+DAY:c.LIM+DAY;
+  let bars='';
+  if(b<=c.FIM+DAY)bars=`<i style="left:${X(a)};width:${W(a,b)}"></i>`;
+  else{const m=Math.max(a,c.FIM+DAY);if(a<m)bars+=`<i style="left:${X(a)};width:${W(a,m)}"></i>`;bars+=`<i class="pos" style="left:${X(m)};width:${W(m,b)}"></i>`}
+  if(r.estado==='naoCabe')bars=bars.replace(/<i( class="pos")?/g,'<i class="nc"');
+  return`<div class="tl-row"><span class="nm" title="${esc(nomeD(d,i))}">${esc(nomeD(d,i))}</span><div class="tl-track">${bars}</div></div>`}).join('');
+ const lines=`<div class="tl-line" style="left:${X(c.FIM+DAY)}" title="Fim do ano letivo"></div>`+(hojeT&&hojeT>=A&&hojeT<=B?`<div class="tl-line hoje" style="left:${X(hojeT+DAY)}" title="Sumários até"></div>`:'');
+ box.innerHTML=`<h3 style="font-size:16px;margin:4px 0 8px">Aulas em falta no calendário</h3>
+  <div class="tl-row"><span></span><div class="tl-wrap"><div class="tl-axis">${ticks.map(x=>`<span style="left:${X(x)}">${MS[new Date(x).getUTCMonth()]}</span>`).join('')}</div></div></div>
+  <div style="position:relative">${rows}<div class="tl-row" style="position:absolute;inset:0;pointer-events:none"><span></span><div class="tl-wrap">${lines}</div></div></div>
+  <div class="tl-leg"><span><i style="background:var(--bar)"></i>até ao fim do ano letivo</span><span><i style="background:var(--bar2)"></i>depois de ${dm(c.FIM)}</span><span><i style="background:transparent;border-left:2px solid var(--err);border-radius:0;width:2px"></i>sumários até ${t.ref?dm(D(t.ref)):''}</span><span><i style="background:transparent;border-left:2px dashed var(--mut);border-radius:0;width:2px"></i>fim do ano letivo</span></div>`;
+}
+
+function carregaTurma(){const t=T();
+ $('tNome').value=t.nome;$('tAno').value=t.ano;$('tAL').value=CALENDARIOS[t.anoLetivo]?t.anoLetivo:AL0;$('tRef').value=t.ref||'';
+ desenhaDiscs();resumo();}
+
+/* edição */
+document.addEventListener('input',e=>{const el=e.target,t=T();
+ if(el.id==='tNome')t.nome=el.value;else if(el.id==='tAno')t.ano=el.value;else if(el.id==='tAL')t.anoLetivo=el.value;else if(el.id==='tRef')t.ref=el.value;
+ else{const card=el.closest('.disc');if(!card)return;const d=t.disciplinas.find(x=>x.id===card.dataset.id);if(!d)return;
+  if(el.dataset.k){d[el.dataset.k]=el.type==='number'?(el.value===''?'':Math.max(0,+el.value)):el.value}
+  else if(el.dataset.h!=null)d.horas[+el.dataset.h]=Math.max(0,+el.value||0);}
+ guardar();resumo();});
+document.addEventListener('change',e=>{if(['tAno','tAL'].includes(e.target.id)){T()[e.target.id==='tAno'?'ano':'anoLetivo']=e.target.value;guardar();resumo()}});
+
+let desfazer=null,tTimer=null;
+function toast(txt,fn){$('toastTxt').textContent=txt;desfazer=fn;$('toastBtn').hidden=!fn;$('toast').hidden=false;clearTimeout(tTimer);tTimer=setTimeout(()=>{$('toast').hidden=true;desfazer=null},7000)}
+$('toastBtn').onclick=()=>{if(desfazer)desfazer();$('toast').hidden=true;desfazer=null};
+
+$('discs').addEventListener('click',e=>{const b=e.target.closest('[data-del]');if(!b)return;const t=T(),id=b.closest('.disc').dataset.id;
+ const i=t.disciplinas.findIndex(x=>x.id===id);const[d]=t.disciplinas.splice(i,1);guardar();desenhaDiscs();resumo();
+ toast(`Removida: ${nomeD(d,i)}`,()=>{t.disciplinas.splice(i,0,d);guardar();desenhaDiscs();resumo()});});
+$('addD').onclick=()=>{const t=T();t.disciplinas.push(novaDisc());guardar();desenhaDiscs();resumo();$('discs').lastChild.querySelector('[data-k=nome]').focus()};
+$('hoje').onclick=()=>{$('tRef').value=hoje();T().ref=hoje();guardar();resumo()};
+
+$('turmaSel').onchange=()=>{S.atual=$('turmaSel').value;guardar();carregaTurma()};
+$('novaT').onclick=()=>{const t=novaTurma({anoLetivo:T().anoLetivo});S.turmas.push(t);S.atual=t.id;guardar();carregaTurma();$('tNome').focus()};
+$('dupT').onclick=()=>{const o=T(),t=JSON.parse(JSON.stringify(o));t.id=uid();t.nome=(o.nome||'Turma')+' (cópia)';t.disciplinas.forEach(d=>d.id=uid());S.turmas.push(t);S.atual=t.id;guardar();carregaTurma();$('tNome').focus();$('tNome').select()};
+$('apagaT').onclick=()=>{const o=T(),i=S.turmas.indexOf(o);S.turmas.splice(i,1);if(!S.turmas.length)S.turmas.push(novaTurma());S.atual=S.turmas[Math.max(0,i-1)].id;guardar();carregaTurma();
+ toast(`Apagada: ${nomeT(o)}`,()=>{if(S.turmas.length===1&&!S.turmas[0].nome&&!S.turmas[0].disciplinas.some(d=>d.nome||d.total))S.turmas.length=0;S.turmas.splice(i,0,o);S.atual=o.id;guardar();carregaTurma()})};
+
+/* do Cronogramas (mesmo site): trazer a disciplina que lá está */
+let cr=null;try{cr=JSON.parse(localStorage.getItem('ivs-crono'))}catch(e){}
+if(cr&&cr.disciplina&&cr.horas&&cr.horas.some(h=>h>0)){const b=$('doCrono');b.hidden=false;b.textContent=`Trazer «${cr.disciplina}» do Cronogramas`;
+ b.onclick=()=>{const t=T(),tot=cr.modulos&&cr.modulos.length?cr.modulos.reduce((s,m)=>s+m[1],0):(cr.totalHoras||'');
+  const vazia=t.disciplinas.length===1&&!t.disciplinas[0].nome&&!t.disciplinas[0].total;
+  const d=novaDisc({nome:cr.disciplina,total:tot,horas:cr.horas.slice(0,5).map(h=>+h||0),sumariadas:0});
+  if(vazia){t.disciplinas=[d];if(!t.nome&&cr.ano&&cr.turma)t.nome=cr.ano+'.º '+cr.turma;if(cr.ano)t.ano=String(cr.ano)}else t.disciplinas.push(d);
+  guardar();carregaTurma()}}
+
+/* exportar / importar */
+function descarregar(obj,nome){const blob=new Blob([JSON.stringify(obj,null,1)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=nome;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000)}
+const slug=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').replace(/[^A-Za-z0-9]+/g,'_').replace(/^_|_$/g,'')||'turma';
+$('expT').onclick=()=>{const t=T();descarregar({app:'previsao-ivs',versao:1,turmas:[t]},`Previsao_${slug(nomeT(t))}_${hoje()}.json`)};
+$('expAll').onclick=()=>descarregar({app:'previsao-ivs',versao:1,turmas:S.turmas},`Previsao_todas_as_turmas_${hoje()}.json`);
+$('imp').onclick=()=>$('impF').click();
+$('prt').onclick=()=>window.print();
+function limpaTurma(t){
+ const num=v=>v===''||v==null?'':Math.max(0,+v||0);
+ return{id:String(t.id||uid()),nome:String(t.nome||''),ano:['10','11','12'].includes(String(t.ano))?String(t.ano):'10',anoLetivo:String(t.anoLetivo||AL0),ref:/^\d{4}-\d\d-\d\d$/.test(t.ref||'')?t.ref:hoje(),
+  disciplinas:(Array.isArray(t.disciplinas)?t.disciplinas:[]).map(d=>({id:String(d.id||uid()),nome:String(d.nome||''),sumariadas:num(d.sumariadas),total:num(d.total),
+   horas:[0,1,2,3,4].map(k=>Math.max(0,+(d.horas||[])[k]||0)),inicio:/^\d{4}-\d\d-\d\d$/.test(d.inicio||'')?d.inicio:''}))}}
+$('impF').onchange=async()=>{const f=$('impF').files[0];$('impF').value='';if(!f)return;
+ try{const o=JSON.parse(await f.text());const lista=(o&&Array.isArray(o.turmas)?o.turmas:[]).map(limpaTurma);
+  if(!lista.length)throw new Error('o ficheiro não tem turmas');
+  const antes=JSON.parse(JSON.stringify(S));let novas=0,subst=0;
+  // uma turma vazia por defeito dá lugar ao que se importa
+  if(S.turmas.length===1&&!S.turmas[0].nome&&!S.turmas[0].disciplinas.some(d=>d.nome||d.total))S.turmas=[];
+  for(const t of lista){const k=S.turmas.findIndex(x=>x.id===t.id);if(k>=0){S.turmas[k]=t;subst++}else{S.turmas.push(t);novas++}}
+  S.atual=lista[0].id;guardar();carregaTurma();
+  $('impMsg').textContent=`Importado: ${[novas&&`${novas} turma${novas>1?'s':''} nova${novas>1?'s':''}`,subst&&`${subst} atualizada${subst>1?'s':''}`].filter(Boolean).join(', ')}.`;
+  toast('Ficheiro importado.',()=>{S=antes;guardar();carregaTurma();$('impMsg').textContent='Importação anulada.'});
+ }catch(e){$('impMsg').textContent='Não foi possível importar: '+(e.message||'ficheiro inválido')+'.'}};
+
+$('foot').textContent='Calendário escolar: '+Object.entries(CALENDARIOS).map(([k,v])=>k+' ('+v.fonte+')').join(', ')+'. Conta as aulas de segunda a sexta sem feriados nacionais, feriado municipal da Sertã (24 de junho), Natal, Carnaval e Páscoa.';
+window.PREV={prever,contexto,get S(){return S}};
+carregaTurma();
+}
+</script>
+</body>
+</html>
