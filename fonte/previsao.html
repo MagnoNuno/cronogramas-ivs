@@ -80,7 +80,11 @@ table.res tr.last td{font-weight:600}
 .tl-track i.pos{background:var(--bar2)}
 .tl-track i.nc{background:repeating-linear-gradient(135deg,var(--err) 0 4px,transparent 4px 8px)}
 .tl-axis{position:relative;height:20px;font-size:12px;color:var(--mut)}
-.tl-axis span{position:absolute;transform:translateX(-50%);top:0}
+.tl-axis span{position:absolute;transform:translateX(-50%);top:0;white-space:nowrap}
+.tl-marks{position:relative;height:18px;font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.tl-marks span{position:absolute;top:0;white-space:nowrap;padding:0 4px}
+.tl-marks .esq{transform:translateX(-100%)}
+.tl-grid{position:absolute;top:0;bottom:0;width:0;border-left:1px solid var(--line)}
 .tl-wrap{position:relative;height:100%}
 .tl-line{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--mut);pointer-events:none}
 .tl-line.av{border-left:2px solid var(--gold)}
@@ -436,10 +440,17 @@ function linhaTempo(t,c,rs){
   else{const m=Math.max(a,c.AV+DAY);if(a<m)bars+=`<i style="left:${X(a)};width:${W(a,m)}"></i>`;bars+=`<i class="pos" style="left:${X(m)};width:${W(m,b)}"></i>`}
   if(r.estado==='naoCabe')bars=bars.replace(/<i( class="pos")?/g,'<i class="nc"');
   return`<div class="tl-row"><span class="nm" title="${esc(nomeD(d,i))}">${esc(nomeD(d,i))}</span><div class="tl-track">${bars}</div></div>`}).join('');
+ /* meses: marca no dia 1, nome ao meio do mês */
+ const meses=[];{let x=A;while(x<B){const d=new Date(x),n=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1);meses.push([x,Math.min(n,B),d.getUTCMonth()]);x=n}}
+ const grid=ticks.map(x=>`<div class="tl-grid" style="left:${X(x)}"></div>`).join('');
+ /* etiquetas das linhas: data-limite à esquerda da linha, fim do ano à direita */
+ const marcas=(hojeT&&hojeT>=A&&hojeT<=B?`<span style="left:${X(hojeT+DAY)};color:var(--err)">${dm(hojeT)}</span>`:'')+
+  (c.avProprio?`<span class="esq" style="left:${X(c.AV+DAY)};color:var(--gold-d)">${dm(c.AV)}</span><span style="left:${X(c.FIM+DAY)};color:var(--mut)">${dm(c.FIM)}</span>`:`<span class="esq" style="left:${X(c.FIM+DAY)};color:var(--mut)">${dm(c.FIM)}</span>`);
  const lines=`<div class="tl-line" style="left:${X(c.FIM+DAY)}" title="Fim do ano letivo"></div>`+(c.avProprio?`<div class="tl-line av" style="left:${X(c.AV+DAY)}" title="Data-limite"></div>`:'')+(hojeT&&hojeT>=A&&hojeT<=B?`<div class="tl-line hoje" style="left:${X(hojeT+DAY)}" title="Sumários até"></div>`:'');
  box.innerHTML=`<h3 style="font-size:16px;margin:4px 0 8px">Aulas em falta no calendário</h3>
-  <div class="tl-row"><span></span><div class="tl-wrap"><div class="tl-axis">${ticks.map(x=>`<span style="left:${X(x)}">${MS[new Date(x).getUTCMonth()]}</span>`).join('')}</div></div></div>
-  <div style="position:relative">${rows}<div class="tl-row" style="position:absolute;inset:0;pointer-events:none"><span></span><div class="tl-wrap">${lines}</div></div></div>
+  <div class="tl-row"><span></span><div class="tl-wrap"><div class="tl-axis">${meses.map(([a,b,m])=>`<span style="left:${X((a+b)/2)}">${MS[m]}</span>`).join('')}</div></div></div>
+  <div class="tl-row"><span></span><div class="tl-wrap"><div class="tl-marks">${marcas}</div></div></div>
+  <div style="position:relative"><div class="tl-row" style="position:absolute;inset:0;pointer-events:none"><span></span><div class="tl-wrap">${grid}</div></div><div style="position:relative">${rows}</div><div class="tl-row" style="position:absolute;inset:0;pointer-events:none"><span></span><div class="tl-wrap">${lines}</div></div></div>
   <div class="tl-leg"><span><i style="background:var(--bar)"></i>até ${c.avProprio?'à data-limite ('+dm(c.AV)+')':'ao fim do ano letivo'}</span><span><i style="background:var(--bar2)"></i>depois de ${dm(c.AV)}</span><span><i style="background:transparent;border-left:2px solid var(--err);border-radius:0;width:2px"></i>sumários até ${t.ref?dm(D(t.ref)):''}</span><span><i style="background:transparent;border-left:2px dashed var(--mut);border-radius:0;width:2px"></i>fim do ano letivo</span>${c.avProprio?'<span><i style="background:transparent;border-left:2px solid var(--gold);border-radius:0;width:2px"></i>data-limite</span>':''}</div>`;
 }
 
