@@ -83,6 +83,7 @@ table.res tr.last td{font-weight:600}
 .tl-axis span{position:absolute;transform:translateX(-50%);top:0}
 .tl-wrap{position:relative;height:100%}
 .tl-line{position:absolute;top:0;bottom:0;width:0;border-left:2px dashed var(--mut);pointer-events:none}
+.tl-line.av{border-left:2px solid var(--gold)}
 .tl-line.hoje{border-left:2px solid var(--err)}
 .tl-leg{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:13px;color:var(--mut);margin-top:6px}
 .tl-leg i{display:inline-block;width:14px;height:10px;border-radius:2px;margin-right:5px;vertical-align:0}
@@ -219,7 +220,9 @@ const CALENDARIOS={
  "2026/2027":{fonte:"Despacho n.º 8368/2024",inicio:"2026-09-11",
   fim:{10:"2027-06-11",11:"2027-06-04",12:"2027-06-04"},
   natal:["2026-12-16","2027-01-01"],carnaval:["2027-02-08","2027-02-10"],pascoa:["2027-03-22","2027-04-02"],
-  periodos:[["2026-09-11","2026-12-15"],["2027-01-04","2027-03-19"],["2027-04-05",null]]}
+  periodos:[["2026-09-11","2026-12-15"],["2027-01-04","2027-03-19"],["2027-04-05",null]],
+  /* previsão: data a partir da qual se avisa, por ano (sem valor = fim do ano letivo) */
+  aviso:{11:"2027-05-30",12:"2027-03-19"}}
 };
 const MUNICIPAL="06-24"; /* feriado municipal da Sertã */
 </script>
@@ -253,7 +256,7 @@ function contexto(al,ano){const k=al+'|'+ano;if(CTX[k])return CTX[k];
  const em=(a,b)=>t=>t>=D(a)&&t<=D(b);
  const pausas=[em(...cal.natal),em(...cal.carnaval),em(...cal.pascoa)];
  const livre=t=>wd(t)<5&&!fer.has(t)&&!pausas.some(f=>f(t));
- return CTX[k]={cal,y0,INI:D(cal.inicio),FIM:D(cal.fim[ano]),LIM:D((y0+1)+'-'+LIMITE),livre,fer};
+ return CTX[k]={cal,y0,INI:D(cal.inicio),FIM:D(cal.fim[ano]),AV:D((cal.aviso||{})[ano]||cal.fim[ano]),avProprio:!!(cal.aviso||{})[ano],LIM:D((y0+1)+'-'+LIMITE),livre,fer};
 }
 
 /* previsão de uma disciplina */
@@ -272,13 +275,13 @@ function prever(t,d){
  for(let x=ini;x<=c.LIM;x+=DAY){
   const h=H[wd(x)];if(!h)continue;
   if(!c.livre(x))continue;
-  if(x<=c.FIM)cap+=h;
+  if(x<=c.AV)cap+=h;
   if(fim===null){acc+=h;aulas++;if(acc>=falta){fim=x}}
-  else if(x>c.FIM)break;
+  else if(x>c.AV)break;
  }
  if(fim===null)return{...r,estado:'naoCabe',ini,acc,cap,aulas};
  const ultimo=H[wd(fim)]-(acc-falta);
- return{...r,estado:'ok',ini,fim,aulas,cap,ultimo,hDia:H[wd(fim)],depois:fim>c.FIM};
+ return{...r,estado:'ok',ini,fim,aulas,cap,ultimo,hDia:H[wd(fim)],depois:fim>c.AV};
 }
 
 /* ---------- dados ---------- */
@@ -364,7 +367,7 @@ function cartao(d,i){
 function desenhaDiscs(){const t=T();$('discs').replaceChildren(...t.disciplinas.map(cartao));}
 
 function saida(r,c){
- const lim=c?dmy(c.FIM):'';
+ const lim=c?dmy(c.AV):'',pr=c&&c.avProprio,dep=pr?`Depois da data-limite do ${T().ano}.º ano (${lim})`:`Depois do fim do ano letivo (${lim})`,ate=pr?`Até à data-limite do ${T().ano}.º ano (${lim})`:`Até ao fim do ano letivo (${lim})`;
  switch(r.estado){
   case'semCal':return['e','—','Não há calendário escolar para este ano letivo.'];
   case'semTotal':return['','—','Indique o total de horas da disciplina.'];
@@ -373,8 +376,8 @@ function saida(r,c){
   case'naoCabe':return['e','Não cabe',`Até ${dmy(c.LIM)} só há ${hh(r.acc)} de aulas com este horário e faltam ${hh(r.falta)}.`];
   case'ok':{const s=[`${DSEM[wd(r.fim)]}. · ${r.aulas} aula${r.aulas>1?'s':''} em falta`];
    if(r.ultimo<r.hDia)s.push(`No último dia só se dá ${hh(r.ultimo)}.`);
-   if(r.depois)s.push(`Depois do fim do ano letivo (${lim}). Até essa data há ${hh(r.cap)} de aulas.`);
-   else s.push(`Até ao fim do ano letivo (${lim}) há ${hh(r.cap)} de aulas.`);
+   if(r.depois)s.push(`${dep}. Até essa data há ${hh(r.cap)} de aulas.`);
+   else s.push(`${ate} há ${hh(r.cap)} de aulas.`);
    return[r.depois?'w':'',dmy(r.fim),...s]}
  }
 }
@@ -410,13 +413,14 @@ function resumo(){
  else if(rs.length&&conc===rs.length)kp.push(`<div><b>Concluída</b><span>todas as disciplinas</span></div>`);
  kp.push(`<div><b>${hh(faltaTot)}</b><span>em falta no total</span></div>`);
  kp.push(`<div><b>${conc}/${rs.length}</b><span>disciplinas concluídas</span></div>`);
+ if(c&&c.avProprio)kp.push(`<div><b>${dmy(c.AV)}</b><span>data-limite do ${t.ano}.º ano</span></div>`);
  if(c)kp.push(`<div><b>${dmy(c.FIM)}</b><span>fim do ano letivo (${t.ano}.º ano)</span></div>`);
  $('kpi').innerHTML=kp.join('');
  // tabela ordenada pela data de fim
  const ord=rs.map((r,i)=>({r,i})).sort((a,b)=>{const k=x=>x.r.estado==='ok'?x.r.fim:x.r.estado==='naoCabe'?9e15:x.r.estado==='concluida'?-1:9e15+1;return k(a)-k(b)||a.i-b.i});
  $('tab').innerHTML='<thead><tr><th>Disciplina</th><th class="n">Sumariadas</th><th class="n">Total</th><th class="n">Em falta</th><th class="n">h/sem.</th><th>Fim previsto</th></tr></thead><tbody>'+
   ord.map(({r,i})=>{const d=t.disciplinas[i];let f;
-   switch(r.estado){case'ok':f=dmy(r.fim)+(r.depois?'<span class="tag w">depois de '+dm(c.FIM)+'</span>':'');break;
+   switch(r.estado){case'ok':f=dmy(r.fim)+(r.depois?'<span class="tag w">depois de '+dm(c.AV)+'</span>':'');break;
     case'concluida':f='<span class="tag ok">concluída</span>';break;
     case'naoCabe':f='<span class="tag e">não cabe até '+dm(c.LIM)+'</span>';break;
     default:f='<span style="color:var(--mut)">por preencher</span>'}
@@ -428,7 +432,7 @@ function resumo(){
 function linhaTempo(t,c,rs){
  const box=$('tl');const vis=rs.map((r,i)=>({r,i})).filter(x=>x.r.estado==='ok'||x.r.estado==='naoCabe');
  if(!c||!vis.length){box.innerHTML='';return}
- const A=c.INI,fimMax=Math.max(c.FIM,...vis.map(x=>x.r.estado==='ok'?x.r.fim:c.LIM));
+ const A=c.INI,fimMax=Math.max(c.FIM,c.AV,...vis.map(x=>x.r.estado==='ok'?x.r.fim:c.LIM));
  const B=Math.max(D((c.y0+1)+'-07-31'),fimMax+DAY);
  const X=x=>((x-A)/(B-A)*100).toFixed(2)+'%';
  const W=(a,b)=>((b-a)/(B-A)*100).toFixed(2)+'%';
@@ -437,15 +441,15 @@ function linhaTempo(t,c,rs){
  const hojeT=t.ref?D(t.ref):null;
  const rows=vis.map(({r,i})=>{const d=t.disciplinas[i];const a=r.ini,b=r.estado==='ok'?r.fim+DAY:c.LIM+DAY;
   let bars='';
-  if(b<=c.FIM+DAY)bars=`<i style="left:${X(a)};width:${W(a,b)}"></i>`;
-  else{const m=Math.max(a,c.FIM+DAY);if(a<m)bars+=`<i style="left:${X(a)};width:${W(a,m)}"></i>`;bars+=`<i class="pos" style="left:${X(m)};width:${W(m,b)}"></i>`}
+  if(b<=c.AV+DAY)bars=`<i style="left:${X(a)};width:${W(a,b)}"></i>`;
+  else{const m=Math.max(a,c.AV+DAY);if(a<m)bars+=`<i style="left:${X(a)};width:${W(a,m)}"></i>`;bars+=`<i class="pos" style="left:${X(m)};width:${W(m,b)}"></i>`}
   if(r.estado==='naoCabe')bars=bars.replace(/<i( class="pos")?/g,'<i class="nc"');
   return`<div class="tl-row"><span class="nm" title="${esc(nomeD(d,i))}">${esc(nomeD(d,i))}</span><div class="tl-track">${bars}</div></div>`}).join('');
- const lines=`<div class="tl-line" style="left:${X(c.FIM+DAY)}" title="Fim do ano letivo"></div>`+(hojeT&&hojeT>=A&&hojeT<=B?`<div class="tl-line hoje" style="left:${X(hojeT+DAY)}" title="Sumários até"></div>`:'');
+ const lines=`<div class="tl-line" style="left:${X(c.FIM+DAY)}" title="Fim do ano letivo"></div>`+(c.avProprio?`<div class="tl-line av" style="left:${X(c.AV+DAY)}" title="Data-limite"></div>`:'')+(hojeT&&hojeT>=A&&hojeT<=B?`<div class="tl-line hoje" style="left:${X(hojeT+DAY)}" title="Sumários até"></div>`:'');
  box.innerHTML=`<h3 style="font-size:16px;margin:4px 0 8px">Aulas em falta no calendário</h3>
   <div class="tl-row"><span></span><div class="tl-wrap"><div class="tl-axis">${ticks.map(x=>`<span style="left:${X(x)}">${MS[new Date(x).getUTCMonth()]}</span>`).join('')}</div></div></div>
   <div style="position:relative">${rows}<div class="tl-row" style="position:absolute;inset:0;pointer-events:none"><span></span><div class="tl-wrap">${lines}</div></div></div>
-  <div class="tl-leg"><span><i style="background:var(--bar)"></i>até ao fim do ano letivo</span><span><i style="background:var(--bar2)"></i>depois de ${dm(c.FIM)}</span><span><i style="background:transparent;border-left:2px solid var(--err);border-radius:0;width:2px"></i>sumários até ${t.ref?dm(D(t.ref)):''}</span><span><i style="background:transparent;border-left:2px dashed var(--mut);border-radius:0;width:2px"></i>fim do ano letivo</span></div>`;
+  <div class="tl-leg"><span><i style="background:var(--bar)"></i>até ${c.avProprio?'à data-limite ('+dm(c.AV)+')':'ao fim do ano letivo'}</span><span><i style="background:var(--bar2)"></i>depois de ${dm(c.AV)}</span><span><i style="background:transparent;border-left:2px solid var(--err);border-radius:0;width:2px"></i>sumários até ${t.ref?dm(D(t.ref)):''}</span><span><i style="background:transparent;border-left:2px dashed var(--mut);border-radius:0;width:2px"></i>fim do ano letivo</span>${c.avProprio?'<span><i style="background:transparent;border-left:2px solid var(--gold);border-radius:0;width:2px"></i>data-limite</span>':''}</div>`;
 }
 
 function carregaTurma(){const t=T();

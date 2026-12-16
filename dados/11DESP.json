@@ -97,7 +97,7 @@
      "id": "tecnico-de-desporto-11-estudo-do-movimento",
      "nome": "Estudo do Movimento",
      "sumariadas": 21,
-     "total": "",
+     "total": 60,
      "horas": [
       1,
       0,
@@ -151,7 +151,7 @@
     }
    ],
    "ficheiro": "11DESP.json",
-   "atualizado": "2026-12-16T11:31:00Z",
+   "atualizado": "2026-12-16T11:35:00Z",
    "curso": "Técnico de Desporto"
   }
  ]
